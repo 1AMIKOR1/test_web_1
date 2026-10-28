@@ -1892,7 +1892,7 @@ window.CURRICULUM = {
       id: "sec-individual-project",
       icon: "🧭",
       title: "Создание индивидуального проекта",
-      description: "Создайте личный FastAPI-проект на основе шаблона: проанализируйте предметную область, подготовьте модели, миграцию и API, реализуйте сервисы и репозитории с бизнес-логикой и проверками.",
+      description: "Создайте личный FastAPI-проект на основе шаблона: проанализируйте предметную область, подготовьте модели, миграцию и API, реализуйте сервисы и репозитории с бизнес-логикой и проверками, создайте адаптивные макеты и подключённый к API фронтенд.",
       topics: [
         {
           id: "topic-individual-project-intro-analysis",
@@ -1914,6 +1914,13 @@ window.CURRICULUM = {
           title: "Создание сервисов и репозиториев",
           duration: "240 мин",
           lessonId: "lesson-individual-project-3"
+        },
+        {
+          id: "topic-individual-project-ui-frontend",
+          icon: "UI",
+          title: "Разработка макетов пользовательских интерфейсов и верстка фронтенда",
+          duration: "360 мин",
+          lessonId: "lesson-individual-project-4"
         }
       ]
     }
@@ -16031,6 +16038,749 @@ window.LESSONS = {
       {
         type: "text",
         html: "<p>Повторяемый механизм находится в одном месте, а бизнес-правила — у своих сущностей. Роутеры стали короткими адаптерами, репозитории используют общую сессию, сервисы доводят сценарий до результата или полного отката. Проверяемая цепочка теперь замкнута: история → контракт → сервис → репозитории → БД → HTTP-ответ и тест.</p>"
+      }
+    ]
+  },
+
+  /* Урок 5.4: макеты и фронтенд индивидуального проекта. */
+  "lesson-individual-project-4": {
+    id: "lesson-individual-project-4",
+    sectionId: "sec-individual-project",
+    title: "Разработка макетов пользовательских интерфейсов и верстка фронтенда",
+    blocks: [
+      {
+        type: "lead",
+        html: "<p>API «Буквицы» уже умеет работать со статьями, категориями, комментариями, подписками и ролями. Теперь создадим понятный интерфейс: переведём истории пользователей в экраны, соберём редактируемые макеты в Penpot и реализуем по ним адаптивный фронтенд на HTML, CSS и JavaScript. В конце проверим весь путь: действие пользователя → запрос → ответ сервера → состояние экрана.</p>"
+      },
+      {
+        type: "heading",
+        text: "Результат урока"
+      },
+      {
+        type: "list",
+        ordered: false,
+        items: [
+          "Сопоставлять пользовательские истории, роли, экраны, состояния и существующие операции API.",
+          "Создавать в Penpot общие цвета, типографику, компоненты и макеты на 1440 и 390 px.",
+          "Переносить макет в семантический HTML и адаптивные CSS Grid/Flexbox без сборщика.",
+          "Подключать формы к API, восстанавливать сессию и обрабатывать ошибки без потери введённого текста.",
+          "Проверять геометрию, доступность и сценарии разных ролей, подтверждая результат тестами."
+        ]
+      },
+      {
+        type: "note",
+        tone: "info",
+        html: "<p><strong>Исходная точка:</strong> завершён третий урок, API и миграции работают, известны роли и бизнес-правила. «Буквица» остаётся сквозным примером. Для своей темы составьте собственную карту экранов и используйте её сущности и маршруты. На занятие отведено около 360 минут; работу удобно разделить на несколько встреч.</p>"
+      },
+      {
+        type: "note",
+        tone: "warning",
+        html: "<p><strong>Как пользоваться листингами:</strong> блок с путём содержит готовое содержимое конкретного файла. Сначала соберите согласованный набор файлов шагов 6–9, затем проверяйте весь интерфейс. HTML шага 6 заранее ссылается на CSS и JS следующих шагов. Сохраняйте собственные работающие дополнения к проекту. Секреты и существующая база в этом уроке не заменяются.</p>"
+      },
+      {
+        type: "heading",
+        text: "Шаг 1. Превратите истории в карту интерфейса"
+      },
+      {
+        type: "text",
+        html: "<p><strong>До шага:</strong> есть <code>docs/analysis.md</code>, контракт API и работающий сервер. <strong>Действие:</strong> создайте <code>docs/frontend.md</code> и для каждой истории запишите экран, роль, доступные данные, действие и состояния отказа. <strong>Результат:</strong> интерфейс можно проверить по требованиям. <strong>Проверка:</strong> у каждой кнопки есть операция API или понятный переход на другой экран.</p>"
+      },
+      {
+        type: "code",
+        lang: "bash",
+        copyable: true,
+        text: "uv run python -m tests.check_api_schemas\nuv run python -m tests.check_api_routes\nuv run pytest\nuv run uvicorn app.main:app --reload"
+      },
+      {
+        type: "text",
+        html: "<p>Сервер занимает отдельный терминал. Проверьте <code>/health</code> и <code>/docs</code>. Для ручной приёмки подготовьте отдельную тестовую базу и аккаунты четырёх ролей. Публичная регистрация создаёт <code>reader</code>; первого администратора назначают локальной командой из предыдущего урока. Затем администратор может назначить остальные роли.</p>"
+      },
+      {
+        type: "table",
+        caption: "13 экранов «Буквицы»: связь интерфейса и API",
+        head: [
+          "Экран",
+          "Доступ",
+          "Маршрут интерфейса",
+          "Основные операции API"
+        ],
+        rows: [
+          [
+            "Каталог",
+            "Гость и все роли",
+            "#/",
+            "GET /posts; GET /categories; фильтр category_id"
+          ],
+          [
+            "Статья",
+            "Чтение публично; действия по роли",
+            "#/posts/<id>",
+            "GET /posts/{id}; /comments; /reactions/{id}; hide"
+          ],
+          [
+            "Публичный профиль",
+            "Гость и все роли",
+            "#/users/<id>",
+            "GET /users/{id}/profile; GET /posts?author_id=…; подписка"
+          ],
+          [
+            "Вход",
+            "Любой посетитель",
+            "#/login",
+            "POST /users/login; GET /users/me"
+          ],
+          [
+            "Регистрация",
+            "Любой посетитель",
+            "#/register",
+            "POST /users/register; затем вход"
+          ],
+          [
+            "Лента подписок",
+            "Вошедший",
+            "#/feed",
+            "GET /subscriptions/feed"
+          ],
+          [
+            "Список подписок",
+            "Вошедший",
+            "#/subscriptions",
+            "GET /subscriptions; DELETE /subscriptions/{author_id}"
+          ],
+          [
+            "Собственный профиль",
+            "Вошедший",
+            "#/profile",
+            "GET /users/me; PATCH /users/me/profile"
+          ],
+          [
+            "Собственные статьи",
+            "blogger",
+            "#/mine",
+            "GET /posts/mine: draft, published и hidden"
+          ],
+          [
+            "Создание статьи",
+            "blogger",
+            "#/editor",
+            "POST /posts создаёт draft; отдельный POST publish"
+          ],
+          [
+            "Редактор статьи",
+            "Владелец с ролью blogger",
+            "#/editor/<id>",
+            "Поиск через /posts/mine; PATCH; POST publish для draft"
+          ],
+          [
+            "Категории",
+            "admin",
+            "#/admin/categories",
+            "GET /categories; POST /categories; PATCH /categories/{id}"
+          ],
+          [
+            "Роли",
+            "admin",
+            "#/admin/roles",
+            "GET /users/{id}/profile; PATCH /users/{id}/role"
+          ]
+        ]
+      },
+      {
+        type: "text",
+        html: "<p>Модераторские кнопки находятся в статье и комментариях. В контракте отсутствуют поиск статей, обложки, список всех пользователей и общая очередь модерации. Поэтому каталог предлагает фильтр категории, а администратор получает профиль по ID. Поля публичного профиля — имя, ID и роль: биографию и фотографию API не возвращает.</p>"
+      },
+      {
+        type: "quiz",
+        id: "q1",
+        question: "В истории читатель открывает ленту сразу после регистрации, но ещё ни на кого не подписан. Что нужно предусмотреть в макете?",
+        options: [
+          "Один экран с примерами популярных авторов, которые интерфейс выдаёт за существующие подписки.",
+          "Загрузку, пустую ленту с переходом к публикациям, заполненную ленту и сообщение об ошибке запроса.",
+          "Только заполненную ленту: пустой список является ошибкой сервера.",
+          "Автоматическое создание подписок на первых авторов без действия читателя."
+        ],
+        correct: [
+          1
+        ],
+        multiple: false,
+        explanation: "Пустой список — нормальное состояние нового аккаунта. Макет должен объяснять следующий шаг и отличать отсутствие данных от загрузки и ошибки. Подписки меняются только по действию пользователя."
+      },
+      {
+        type: "heading",
+        text: "Шаг 2. Выберите редактор макетов"
+      },
+      {
+        type: "text",
+        html: "<p><strong>До шага:</strong> определён набор экранов. <strong>Действие:</strong> выберите редактор и создайте файл проекта. <strong>Результат:</strong> есть рабочее пространство для редактируемого интерфейса. <strong>Проверка:</strong> текст редактируется, элементы имеют отдельные слои, файл можно открыть повторно.</p>"
+      },
+      {
+        type: "table",
+        caption: "Варианты инструментов",
+        head: [
+          "Инструмент",
+          "Применение в работе"
+        ],
+        rows: [
+          [
+            "Figma — figma.com",
+            "Проектирование интерфейсов, компоненты и прототипы. Подходит как альтернативный редактор."
+          ],
+          [
+            "Penpot — penpot.app",
+            "Макеты, компоненты и гибкие раскладки, связанные с понятиями Flexbox и Grid. Используем в этом практикуме."
+          ],
+          [
+            "Lunacy — icons8.ru/lunacy",
+            "Редактор интерфейсов и векторной графики. Подходит как альтернативный редактор."
+          ]
+        ]
+      },
+      {
+        type: "text",
+        html: "<p>Официальные сайты: <a href=\"https://www.figma.com/\" target=\"_blank\" rel=\"noopener noreferrer\">Figma</a>, <a href=\"https://penpot.app/\" target=\"_blank\" rel=\"noopener noreferrer\">Penpot</a>, <a href=\"https://icons8.ru/lunacy\" target=\"_blank\" rel=\"noopener noreferrer\">Lunacy</a>. В примере далее используется <strong>Penpot</strong>. Условия тарифов и интерфейс редакторов могут меняться; для выполнения урока важны редактируемые слои, компоненты и адаптивная раскладка.</p>"
+      },
+      {
+        type: "list",
+        ordered: true,
+        items: [
+          "Создайте файл «Буквица — интерфейс». Добавьте страницы Foundations, Components, Desktop, Mobile и States.",
+          "На Foundations храните цвета, стили текста и исходные компоненты. На Components покажите их состояния. Desktop и Mobile предназначены для экранов, States — для загрузки, ошибок и подтверждений.",
+          "Если вы работаете с помощником через Penpot MCP, откройте целевой файл и запустите в нём подключённый MCP-плагин. Помощник должен подтвердить имя файла перед изменениями.",
+          "Создавайте нативные текстовые и векторные слои. Экспорт изображения используется для просмотра результата; рабочим макетом остаётся редактируемый файл Penpot."
+        ]
+      },
+      {
+        type: "heading",
+        text: "Шаг 3. Соберите общую систему оформления"
+      },
+      {
+        type: "text",
+        html: "<p><strong>До шага:</strong> файл Penpot создан. <strong>Действие:</strong> задайте библиотечные цвета, типографику и компоненты. <strong>Файлы:</strong> Penpot и описание решений в <code>docs/frontend.md</code>. <strong>Результат:</strong> одинаковые элементы выглядят согласованно. <strong>Проверка:</strong> экземпляры используют компоненты и общие стили, а не независимые копии.</p>"
+      },
+      {
+        type: "table",
+        caption: "Значения оформления эталонной «Буквицы»",
+        head: [
+          "Группа",
+          "Значение"
+        ],
+        rows: [
+          [
+            "Цвета",
+            "Фон #F6F7F6; поверхность #FFFFFF; текст #202622; второстепенный текст #59615C; граница #DCE2DD; акцент #35634A; светлая подложка #E7EEE9."
+          ],
+          [
+            "Ошибка",
+            "#9C3838, сообщение рядом с полем и текстовое объяснение; смысл ошибки передаётся также словами."
+          ],
+          [
+            "Шрифт",
+            "Golos Text с кириллицей. В Penpot и приложении используется одна гарнитура."
+          ],
+          [
+            "Размеры",
+            "14 — метки; 16 — основной интерфейс; 18/28 — чтение статьи; 20, 24, 32 и 40 — заголовки."
+          ],
+          [
+            "Отступы",
+            "8, 16, 24, 32, 48 и 64 px."
+          ],
+          [
+            "Desktop",
+            "Артборд 1440 px; контейнер 1280 px; поля 80 px; 12 колонок и межколонник 24 px."
+          ],
+          [
+            "Mobile",
+            "Артборд 390 px; поля 16 px; четыре колонки и межколонник 16 px; основной поток в одну колонку."
+          ]
+        ]
+      },
+      {
+        type: "text",
+        html: "<p>Сетка 8 px задаёт ритм отступов и промежутков. Размеры текста, линия границы 1 px и ширина артборда 390 px остаются отдельными величинами. Не округляйте их ради кратности восьми. Для текста проверяйте кириллицу, переносы и фактически отображённый шрифт в экспортированном изображении.</p>"
+      },
+      {
+        type: "list",
+        ordered: true,
+        items: [
+          "Создайте библиотечные цвета и стили текста. Подпишите их назначение: Text, Muted, Accent, Heading, Body, Reading.",
+          "Создайте компоненты Header, Button, Field, Badge, PostRow, Comment, Pagination, Notice и Confirm. Подготовьте варианты desktop/mobile там, где меняется структура.",
+          "Для кнопки задайте default, hover, focus, pressed, disabled и loading. Для поля покажите обычное состояние, фокус, ошибку и недоступность.",
+          "Подпись поля разместите над вводом, подсказку и ошибку — под ним. Управляемые элементы должны иметь видимый фокус и удобную область нажатия от 48 px.",
+          "Для рядов и колонок используйте Flex Layout и Grid Layout. Задавайте отступы в свойствах раскладки; после включения layout он управляет положением дочерних элементов."
+        ]
+      },
+      {
+        type: "memory",
+        id: "mem1",
+        title: "Свяжите решение в макете с реализацией",
+        pairs: [
+          {
+            a: "Библиотечный цвет Accent",
+            b: "CSS-переменная --accent"
+          },
+          {
+            a: "Повторяемая кнопка Penpot",
+            b: "Общий класс .button и одна функция создания"
+          },
+          {
+            a: "Горизонтальный Flex Layout с промежутком",
+            b: "display: flex и gap"
+          },
+          {
+            a: "Состояние ошибки поля",
+            b: "aria-invalid и сообщение рядом с вводом"
+          }
+        ]
+      },
+      {
+        type: "heading",
+        text: "Шаг 4. Создайте desktop-экраны"
+      },
+      {
+        type: "text",
+        html: "<p><strong>До шага:</strong> есть компоненты и карта интерфейса. <strong>Действие:</strong> соберите на Desktop все 13 экранов шириной 1440 px. <strong>Результат:</strong> каждый пользовательский сценарий представлен целиком. <strong>Проверка:</strong> можно пройти путь от входа до результата действия и объяснить переходы между экранами.</p>"
+      },
+      {
+        type: "list",
+        ordered: true,
+        items: [
+          "Начните с каталога, статьи и публичного профиля. Используйте одинаковую навигацию и формат публикаций. Текст чтения ограничьте удобной шириной; вспомогательную информацию вынесите в правую колонку.",
+          "Добавьте вход и регистрацию. Регистрация принимает почту и пароль; выбор административной роли отсутствует. Публичное имя меняется после входа.",
+          "Создайте ленту, список подписок и собственный профиль. В ленте отображаются публикации подписок, а не произвольно подобранные статьи.",
+          "Соберите собственные статьи, создание и редактирование. Покажите draft, published и hidden. Скрытый материал открывается автору только для чтения.",
+          "Добавьте категории и роли для администратора. Форма роли получает профиль по ID; перед изменением видны имя и ID найденного аккаунта.",
+          "На странице статьи предусмотрите варианты для гостя, читателя, автора-владельца и модератора. Кнопки скрытия доступны moderator и admin, изменение текста — его владельцу с ролью blogger."
+        ]
+      },
+      {
+        type: "text",
+        html: "<p>Не привязывайте высоту всех артбордов к одному числу: статья и редактор длиннее формы входа. Проверяйте содержимое, а не только формальные границы слоя. Названия слоёв должны объяснять роль элемента: Header, ArticleTitle, BodyField, ErrorMessage.</p>"
+      },
+      {
+        type: "heading",
+        text: "Шаг 5. Подготовьте mobile и состояния"
+      },
+      {
+        type: "text",
+        html: "<p><strong>До шага:</strong> собраны desktop-сценарии. <strong>Действие:</strong> создайте отдельные варианты шириной 390 px и состояния на States. <strong>Результат:</strong> 26 основных макетов и проверяемые варианты взаимодействия. <strong>Проверка:</strong> длинный заголовок, ошибка и пустой список помещаются без перекрытий и горизонтальной прокрутки.</p>"
+      },
+      {
+        type: "list",
+        ordered: true,
+        items: [
+          "На Mobile перестройте основное содержимое в одну колонку. Сохраните поля 16 px, порядок чтения и размер областей нажатия. Навигацию сверните в кнопку «Меню».",
+          "Проверьте длинные русские заголовки и имена. После переноса заголовка оставьте место для описания; после переноса текста строки пересчитайте высоту её контейнера.",
+          "Покажите загрузку списков скелетонами, пустую ленту с объяснением следующего шага, сетевую ошибку с повторением запроса и ошибку формы без очистки полей.",
+          "Добавьте 403, недоступную статью, мобильное меню, подтверждение скрытия и подтверждение снятия роли блогера. Последнее сообщает об удалении подписок на этого автора.",
+          "Покажите редактор опубликованной статьи с сохранением изменений и скрытый текст в режиме чтения. Форму создания категории дополните состоянием изменения существующей записи.",
+          "Экспортируйте и просмотрите каждый из 26 основных экранов. Проверьте границы, перекрытия, отступы, переносы, контраст и порядок слоёв. Исправьте найденные ошибки в исходном Penpot-файле."
+        ]
+      },
+      {
+        type: "note",
+        tone: "tip",
+        html: "<p>При работе через MCP сначала проверяйте, что активна нужная страница Penpot: переключение страницы может завершаться асинхронно. После изменения текста проверяйте фактическую высоту. Программная проверка границ помогает найти выход за артборд, а визуальный просмотр — перекрытие текста внутри него.</p>"
+      },
+      {
+        type: "heading",
+        text: "Шаг 6. Подключите HTML к существующему FastAPI"
+      },
+      {
+        type: "text",
+        html: "<p><strong>До шага:</strong> макеты исправлены, сервер из третьего урока работает. <strong>Действие:</strong> создайте каталог <code>app/frontend</code>, HTML и подключение статики. <strong>Результат:</strong> приложение отдаёт страницу на <code>/</code>, а ресурсы — на <code>/static/</code>. <strong>Проверка:</strong> <code>/health</code>, <code>/docs</code> и защищённые API сохраняют прежние ответы.</p>"
+      },
+      {
+        type: "code",
+        lang: "text",
+        copyable: false,
+        text: "app/\n  main.py\n  frontend/\n    index.html\n    styles.css\n    api.js\n    app.js\n    fonts/\n      GolosText.ttf\n      OFL.txt\ntests/\n  test_frontend.py\n  frontend-api.test.js\ndocs/\n  frontend.md"
+      },
+      {
+        type: "text",
+        html: "<p>HTML задаёт структуру, подписи, области сообщений и диалог подтверждения. CSS описывает внешний вид. <code>api.js</code> отвечает за HTTP и сессию, а <code>app.js</code> — за экраны и действия. Обе части JavaScript используют одно пространство имён <code>window.Bukvitsa</code> и загружаются последовательно через <code>defer</code>.</p>"
+      },
+      {
+        type: "text",
+        html: "<p><strong>Файл <code>app/frontend/index.html</code>.</strong> Полное содержимое после этого шага.</p>"
+      },
+      {
+        type: "code",
+        lang: "html",
+        copyable: true,
+        text: "<!doctype html>\n<html lang=\"ru\">\n<head>\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <meta name=\"theme-color\" content=\"#F6F7F6\">\n  <meta name=\"description\" content=\"Буквица — публикации, заметки и наблюдения в своём темпе.\">\n  <title>Буквица — публикации</title>\n  <link rel=\"icon\" href=\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='8' fill='%2335634A'/%3E%3Ctext x='10' y='29' fill='white' font-family='sans-serif' font-size='27'%3EБ%3C/text%3E%3C/svg%3E\">\n  <link rel=\"preload\" href=\"/static/fonts/GolosText.ttf\" as=\"font\" type=\"font/ttf\" crossorigin>\n  <link rel=\"stylesheet\" href=\"/static/styles.css\">\n  <script defer src=\"/static/api.js\"><\/script>\n  <script defer src=\"/static/app.js\"><\/script>\n</head>\n<body>\n  <a class=\"skip-link\" href=\"#main\">Перейти к содержанию</a>\n  <header class=\"site-header\">\n    <div class=\"header-inner\">\n      <a class=\"brand\" href=\"#/\" aria-label=\"Буквица — главная\"><span class=\"monogram\" aria-hidden=\"true\">Б</span><span>Буквица</span></a>\n      <button id=\"menu-toggle\" class=\"menu-toggle\" type=\"button\" aria-expanded=\"false\" aria-controls=\"navigation\">Меню</button>\n      <nav id=\"navigation\" aria-label=\"Основная навигация\"></nav>\n    </div>\n  </header>\n  <main id=\"main\" class=\"container\" tabindex=\"-1\" aria-busy=\"true\">\n    <div class=\"loading\" role=\"status\">Загружаем публикации…</div>\n  </main>\n  <footer class=\"site-footer container\">Буквица · место для ваших мыслей</footer>\n  <div id=\"toast\" class=\"toast\" role=\"status\" aria-live=\"polite\" hidden></div>\n  <dialog id=\"confirmation\" aria-labelledby=\"confirmation-title\" aria-describedby=\"confirmation-body\">\n    <form method=\"dialog\">\n      <h2 id=\"confirmation-title\"></h2>\n      <p id=\"confirmation-body\"></p>\n      <div class=\"actions\"><button id=\"confirm-action\" class=\"button\" value=\"confirm\">Подтвердить</button><button class=\"button secondary\" value=\"cancel\" autofocus>Отмена</button></div>\n    </form>\n  </dialog>\n  <noscript>Для загрузки публикаций и работы с аккаунтом включите JavaScript.</noscript>\n</body>\n</html>\n"
+      },
+      {
+        type: "text",
+        html: "<p>Следующий листинг сохраняет API, обработчики ошибок и завершение работы с БД из третьего урока. <code>StaticFiles</code> получает только каталог frontend, а не корень проекта. Путь вычисляется относительно <code>main.py</code>, поэтому не зависит от места запуска процесса.</p>"
+      },
+      {
+        type: "text",
+        html: "<p><strong>Файл <code>app/main.py</code>.</strong> Полное содержимое после этого шага.</p>"
+      },
+      {
+        type: "code",
+        lang: "python",
+        copyable: true,
+        text: "from collections.abc import AsyncIterator\nfrom contextlib import asynccontextmanager\nfrom pathlib import Path\n\nfrom fastapi import FastAPI, Request, status\nfrom fastapi.responses import FileResponse, JSONResponse\nfrom fastapi.staticfiles import StaticFiles\n\nfrom app.categories.router import router as categories_router\nfrom app.comments.router import router as comments_router\nfrom app.database import dispose_engine\nfrom app.exceptions import (\n    AuthenticationError,\n    ConflictError,\n    DuplicateEmailError,\n    ForbiddenError,\n    NotFoundError,\n)\nfrom app.posts.router import router as posts_router\nfrom app.reactions.router import router as reactions_router\nfrom app.subscriptions.router import router as subscriptions_router\nfrom app.users.router import profile_router\nfrom app.users.router import router as users_router\n\n\n@asynccontextmanager\nasync def lifespan(_app: FastAPI) -> AsyncIterator[None]:\n    try:\n        yield\n    finally:\n        await dispose_engine()\n\n\napp = FastAPI(title=\"Буквица — блоговая платформа\", lifespan=lifespan)\n\n\n@app.exception_handler(AuthenticationError)\nasync def authentication_error_handler(\n    _request: Request, _exc: AuthenticationError\n) -> JSONResponse:\n    return JSONResponse(\n        status_code=status.HTTP_401_UNAUTHORIZED,\n        headers={\"WWW-Authenticate\": \"Bearer\"},\n        content={\"detail\": \"Invalid credentials\"},\n    )\n\n\n@app.exception_handler(DuplicateEmailError)\nasync def duplicate_email_error_handler(\n    _request: Request, _exc: DuplicateEmailError\n) -> JSONResponse:\n    return JSONResponse(\n        status_code=status.HTTP_409_CONFLICT,\n        content={\"detail\": \"Email already registered\"},\n    )\n\n\n@app.exception_handler(NotFoundError)\nasync def not_found_error_handler(\n    _request: Request, exc: NotFoundError\n) -> JSONResponse:\n    return JSONResponse(\n        status_code=status.HTTP_404_NOT_FOUND, content={\"detail\": str(exc)}\n    )\n\n\n@app.exception_handler(ForbiddenError)\nasync def forbidden_error_handler(\n    _request: Request, exc: ForbiddenError\n) -> JSONResponse:\n    return JSONResponse(\n        status_code=status.HTTP_403_FORBIDDEN, content={\"detail\": str(exc)}\n    )\n\n\n@app.exception_handler(ConflictError)\nasync def conflict_error_handler(_request: Request, exc: ConflictError) -> JSONResponse:\n    return JSONResponse(\n        status_code=status.HTTP_409_CONFLICT, content={\"detail\": str(exc)}\n    )\n\n\n@app.get(\"/health\", tags=[\"health\"])\nasync def health() -> dict[str, str]:\n    return {\"status\": \"ok\"}\n\n\napp.include_router(users_router)\napp.include_router(profile_router)\napp.include_router(categories_router)\napp.include_router(posts_router)\napp.include_router(comments_router)\napp.include_router(subscriptions_router)\napp.include_router(reactions_router)\n\nfrontend = Path(__file__).resolve().parent / \"frontend\"\napp.mount(\"/static\", StaticFiles(directory=frontend), name=\"static\")\n\n\n@app.get(\"/\", include_in_schema=False)\nasync def frontend_index() -> FileResponse:\n    return FileResponse(frontend / \"index.html\")\n"
+      },
+      {
+        type: "note",
+        tone: "info",
+        html: "<p>Фронтенд открывайте по <code>http://127.0.0.1:8000/</code>. HTTP-запросы идут на этот же origin; отдельный сервер фронтенда и настройка CORS для этого варианта не требуются. Hash-часть маршрута, например <code>#/posts/7</code>, обрабатывает JavaScript. При обновлении браузер снова получает HTML по <code>/</code>.</p>"
+      },
+      {
+        type: "heading",
+        text: "Шаг 7. Перенесите оформление и адаптивность в CSS"
+      },
+      {
+        type: "text",
+        html: "<p><strong>До шага:</strong> создана HTML-оболочка. <strong>Действие:</strong> добавьте локальный шрифт и <code>styles.css</code>. <strong>Результат:</strong> значения из Penpot представлены CSS-переменными, раскладка реагирует на ширину окна. <strong>Проверка:</strong> после подключения JavaScript сравните страницу с макетами на 1440 и 390 px и на промежуточной ширине.</p>"
+      },
+      {
+        type: "text",
+        html: "<p>Скачайте Golos Text и его лицензию из официального репозитория Google Fonts. Сохраните оба файла в <code>app/frontend/fonts</code>. Шрифт подключается локально; при работе страницы запрос к внешнему сервису шрифтов не нужен. В Windows можно скачать эти же файлы браузером, сохранив указанные имена.</p>"
+      },
+      {
+        type: "code",
+        lang: "bash",
+        copyable: true,
+        text: "mkdir -p app/frontend/fonts\ncurl -fL \"https://raw.githubusercontent.com/google/fonts/main/ofl/golostext/GolosText%5Bwght%5D.ttf\" -o app/frontend/fonts/GolosText.ttf\ncurl -fL \"https://raw.githubusercontent.com/google/fonts/main/ofl/golostext/OFL.txt\" -o app/frontend/fonts/OFL.txt"
+      },
+      {
+        type: "text",
+        html: "<p><strong>Файл <code>app/frontend/styles.css</code>.</strong> Полное содержимое после этого шага.</p>"
+      },
+      {
+        type: "code",
+        lang: "css",
+        copyable: true,
+        text: "@font-face {\n  font-family: \"Golos Text\";\n  src: url(\"fonts/GolosText.ttf\") format(\"truetype\");\n  font-weight: 400 900;\n  font-style: normal;\n  font-display: swap;\n}\n:root {\n  --background: #f6f7f6;\n  --surface: #fff;\n  --text: #202622;\n  --muted: #59615c;\n  --border: #dce2dd;\n  --accent: #35634a;\n  --tint: #e7eee9;\n  --danger: #9c3838;\n  --s1: 8px;\n  --s2: 16px;\n  --s3: 24px;\n  --s4: 32px;\n  --s6: 48px;\n  --s8: 64px;\n}\n* { box-sizing: border-box; }\nhtml { scrollbar-gutter: stable; }\nbody { margin: 0; color: var(--text); background: var(--background); font: 400 16px/1.5 \"Golos Text\", Arial, sans-serif; min-height: 100dvh; display: flex; flex-direction: column; }\nbutton, input, textarea, select { font: inherit; }\nbutton, a, input, textarea, select { -webkit-tap-highlight-color: transparent; }\nbutton, select { cursor: pointer; }\na { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 4px; }\na:hover { text-decoration: underline; }\nbutton { color: inherit; }\n:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }\nmain:focus { outline: none; }\n[hidden] { display: none !important; }\nh1, h2, h3, p { margin: 0; }\nh1 { font-size: 40px; line-height: 1.2; letter-spacing: -.025em; font-weight: 600; overflow-wrap: anywhere; }\nh2 { font-size: 24px; line-height: 1.333; letter-spacing: -.015em; font-weight: 600; }\nh3 { font-size: 20px; line-height: 1.4; font-weight: 600; }\n.container { width: min(1280px, calc(100% - 160px)); margin-inline: auto; }\n.site-header { background: var(--surface); }\n.header-inner { min-height: 88px; width: min(1280px, calc(100% - 160px)); margin: auto; display: flex; align-items: center; gap: var(--s6); }\n.brand { color: var(--text); font-size: 24px; font-weight: 600; display: inline-flex; align-items: center; gap: var(--s2); text-decoration: none; flex-shrink: 0; }\n.monogram { width: 40px; height: 40px; border-radius: 8px; background: var(--accent); color: var(--surface); display: grid; place-items: center; }\n#navigation { display: flex; align-items: center; gap: var(--s3); flex: 1; flex-wrap: wrap; }\n#navigation a { color: var(--muted); min-height: 48px; display: inline-flex; align-items: center; text-decoration: none; font-size: 14px; }\n#navigation a[aria-current=\"page\"] { color: var(--accent); text-decoration: underline; }\n#navigation .account-link { margin-left: auto; color: var(--accent); }\n.menu-toggle { display: none; border: 0; background: transparent; color: var(--accent); min-height: 48px; padding: 8px; }\nmain { flex: 1; padding-top: var(--s6); padding-bottom: 96px; }\n.site-footer { padding-top: var(--s3); padding-bottom: var(--s3); color: var(--muted); font-size: 14px; }\n.intro { max-width: 824px; margin-bottom: var(--s8); }\n.eyebrow { color: var(--accent); font-size: 14px; font-weight: 500; margin-bottom: var(--s3); }\n.intro p:last-child { margin-top: var(--s3); color: var(--muted); max-width: 65ch; }\n.split { display: grid; grid-template-columns: minmax(0, 824fr) minmax(280px, 384fr); gap: 72px; align-items: start; }\n.split > *, .auth-layout > * { min-width: 0; }\n.sidebar { display: grid; gap: var(--s6); }\n.context { background: var(--tint); padding: var(--s3); border-radius: 8px; }\n.context p { margin-top: var(--s3); color: var(--muted); }\n.sidebar-links { display: grid; gap: var(--s2); padding: 0 var(--s3); }\n.sidebar-links a { min-height: 40px; display: flex; align-items: center; color: var(--text); font-size: 20px; text-decoration: none; }\n.sidebar-links .eyebrow { color: var(--muted); margin-bottom: var(--s2); }\n.filters { display: flex; gap: var(--s2); flex-wrap: wrap; margin-bottom: var(--s4); }\n.chip { border: 1px solid var(--border); color: var(--accent); border-radius: 24px; min-height: 48px; padding: 8px 24px; background: transparent; text-decoration: none; display: inline-flex; align-items: center; font-size: 14px; }\n.chip[aria-pressed=\"true\"] { background: var(--tint); border-color: var(--tint); }\n.chip[aria-current] { background: var(--tint); border-color: var(--tint); }\n.post-row { padding: var(--s3) 0 var(--s6); border-bottom: 1px solid var(--border); margin-bottom: var(--s3); }\n.post-row:last-child { border-bottom: 0; }\n.post-meta { color: var(--muted); font-size: 14px; display: flex; gap: var(--s1); flex-wrap: wrap; margin-bottom: var(--s2); }\n.post-meta a { color: inherit; }\n.post-row h2 { font-size: 32px; line-height: 1.25; margin-bottom: var(--s2); overflow-wrap: anywhere; }\n.post-row h2 a { color: var(--text); text-decoration: none; }\n.excerpt { color: var(--muted); margin-bottom: var(--s2); overflow-wrap: anywhere; }\n.tags { display: flex; gap: var(--s1); flex-wrap: wrap; font-size: 14px; color: var(--accent); }\n.status { display: block; margin-top: var(--s3); color: var(--muted); font-size: 14px; }\n.actions { display: flex; align-items: center; gap: var(--s2); flex-wrap: wrap; margin-top: var(--s4); }\n.button { min-height: 48px; padding: 11px 24px; border: 1px solid var(--accent); border-radius: 8px; color: var(--surface); background: var(--accent); display: inline-flex; justify-content: center; align-items: center; gap: 8px; text-decoration: none; font-weight: 500; transition: transform .16s ease, opacity .16s ease; }\n.button:hover { opacity: .9; text-decoration: none; }\n.button:active { transform: scale(.98); }\n.button:disabled { opacity: .55; cursor: not-allowed; }\n.button.secondary { color: var(--text); background: var(--surface); border-color: var(--border); }\n.button[aria-pressed=\"true\"] { color: var(--accent); background: var(--tint); border-color: var(--accent); }\n.text-button { color: var(--accent); border: 0; background: transparent; padding: 8px 0; min-height: 48px; text-decoration: underline; text-underline-offset: 4px; }\n.danger { color: var(--danger); }\n.form { display: grid; gap: var(--s4); max-width: 824px; }\n.form.narrow { max-width: 600px; }\n.form .actions { margin-top: 0; }\n.field { display: grid; gap: var(--s1); min-width: 0; }\n.field label, .field legend { font-size: 14px; font-weight: 500; }\ninput, select, textarea { width: 100%; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--text); padding: 11px 16px; min-height: 48px; }\ntextarea { min-height: 160px; resize: vertical; }\ntextarea.article-input { min-height: 400px; font-size: 18px; line-height: 28px; }\ninput[aria-invalid=\"true\"], textarea[aria-invalid=\"true\"], select[aria-invalid=\"true\"] { border-color: var(--danger); }\ninput:read-only, textarea:read-only { background: var(--background); }\n.field-error, .form-error { color: var(--danger); font-size: 14px; overflow-wrap: anywhere; }\n.field-help { font-size: 14px; color: var(--muted); }\nfieldset { border: 0; padding: 0; margin: 0; min-width: 0; }\nfieldset legend { margin-bottom: var(--s2); }\n.checkboxes { display: flex; flex-wrap: wrap; gap: var(--s2); }\n.check { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; }\n.check input { width: 20px; height: 20px; min-height: 20px; margin: 0; accent-color: var(--accent); }\n.auth-layout { display: grid; grid-template-columns: minmax(0, 640px) minmax(0, 480px); justify-content: space-between; gap: var(--s8); }\n.auth-layout .intro { margin-bottom: 0; }\n.auth-layout .form { padding-top: 40px; }\n.article-title { max-width: 824px; margin: var(--s4) 0; }\n.article-body { font-size: 18px; line-height: 28px; white-space: pre-wrap; overflow-wrap: anywhere; }\n.article-meta { margin-bottom: var(--s6); }\n.discussion { margin-top: var(--s8); }\n.discussion h2 { margin-bottom: var(--s4); }\n.comment { padding: var(--s2); background: var(--surface); border-radius: 8px; margin-bottom: var(--s3); }\n.comment-body { white-space: pre-wrap; overflow-wrap: anywhere; margin-top: var(--s1); }\n.comment .text-button { font-size: 14px; margin-top: var(--s1); }\n.author-row { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); padding: var(--s3); background: var(--surface); border-radius: 8px; margin-bottom: var(--s3); }\n.author-row h2 { margin-bottom: var(--s1); }\n.category-row { padding-bottom: var(--s3); margin-bottom: var(--s3); border-bottom: 1px solid var(--border); }\n.empty, .error-panel { padding: var(--s4) 0; max-width: 65ch; }\n.empty p, .error-panel p { margin-top: var(--s2); color: var(--muted); }\n.notice { padding: var(--s2) var(--s3); border-radius: 8px; background: var(--tint); margin-bottom: var(--s3); }\n.loading { color: var(--muted); }\n.skeleton { height: 24px; border-radius: 8px; background: var(--border); animation: breathe 1.4s ease-in-out infinite alternate; max-width: 824px; margin-top: var(--s4); }\n.skeleton.short { width: 65%; }\n@keyframes breathe { to { opacity: .45; } }\n.toast { position: fixed; bottom: 24px; right: 24px; max-width: min(480px, calc(100% - 32px)); background: var(--text); color: var(--surface); padding: var(--s2) var(--s3); border-radius: 8px; z-index: 2; }\ndialog { width: min(512px, calc(100% - 32px)); border: 1px solid var(--border); border-radius: 16px; padding: var(--s3); color: var(--text); background: var(--surface); }\ndialog::backdrop { background: rgb(32 38 34 / .45); }\ndialog p { margin-top: var(--s3); color: var(--muted); }\n.skip-link { position: absolute; left: 16px; top: 8px; padding: 16px; background: var(--surface); transform: translateY(-150%); z-index: 3; }\n.skip-link:focus { transform: translateY(0); }\n.section-gap { margin-top: var(--s6); }\n@media (max-width: 1100px) {\n  .container, .header-inner { width: calc(100% - 64px); }\n  .header-inner { gap: var(--s3); }\n  #navigation { gap: var(--s2); }\n  .split { gap: var(--s4); grid-template-columns: minmax(0, 2fr) minmax(240px, 1fr); }\n}\n@media (max-width: 767px) {\n  .container, .header-inner { width: calc(100% - 32px); }\n  .header-inner { min-height: 80px; flex-wrap: wrap; gap: 0; justify-content: space-between; }\n  .menu-toggle { display: block; }\n  #navigation { display: none; flex-basis: 100%; flex-direction: column; align-items: stretch; padding: var(--s2) 0; }\n  #navigation.open { display: flex; }\n  #navigation .account-link { margin-left: 0; }\n  #navigation a { font-size: 16px; }\n  main { padding-top: var(--s4); padding-bottom: var(--s8); }\n  h1 { font-size: 32px; line-height: 40px; }\n  .intro { margin-bottom: var(--s4); }\n  .intro p:last-child { margin-top: var(--s3); }\n  .split, .auth-layout { grid-template-columns: minmax(0, 1fr); gap: var(--s4); }\n  .sidebar { display: none; }\n  .sidebar-links { display: none; }\n  .post-row h2 { font-size: 24px; line-height: 32px; }\n  .actions .button { flex: 1 1 160px; }\n  .form > .button, .auth-layout .button { width: 100%; }\n  .auth-layout .form { padding-top: 0; }\n  textarea.article-input { min-height: 384px; }\n  .author-row { align-items: stretch; flex-direction: column; }\n  .toast { right: 16px; bottom: 16px; }\n  .brand { gap: var(--s2); }\n}\n@media (prefers-reduced-motion: reduce) {\n  *, *::before, *::after { animation: none !important; transition: none !important; }\n}\n"
+      },
+      {
+        type: "text",
+        html: "<p>Сетка desktop задаётся через <code>grid-template-columns</code>, а ниже 768 px превращается в одну колонку. Высота страницы определяется содержимым с нижней границей <code>100dvh</code>. Анимация скелетона меняет только прозрачность; <code>prefers-reduced-motion</code> отключает её при соответствующей настройке пользователя. Подчёркивание ссылки, фокус и текст ошибки помогают воспринимать состояние независимо от цвета.</p>"
+      },
+      {
+        type: "codefill",
+        id: "cf1",
+        title: "Завершите адаптивную раскладку",
+        code: ".layout {\n  display: ___;\n  grid-template-columns: 2fr 1fr;\n  gap: 24px;\n}\n@media (max-width: 767px) {\n  .layout { grid-template-columns: ___; }\n}",
+        options: [
+          "grid",
+          "flex",
+          "1fr",
+          "2fr 1fr"
+        ],
+        correct: [
+          0,
+          2
+        ],
+        explanation: "grid включает сетку из двух колонок. В мобильном media query единственная колонка 1fr занимает доступную ширину. Значение flex не использует grid-template-columns."
+      },
+      {
+        type: "heading",
+        text: "Шаг 8. Реализуйте запросы, ошибки и сессию"
+      },
+      {
+        type: "text",
+        html: "<p><strong>До шага:</strong> есть HTML, CSS и работающий API. <strong>Действие:</strong> создайте <code>api.js</code>. <strong>Результат:</strong> все экраны используют одно правило отправки запроса, обработки ответа и обновления токена. <strong>Проверка:</strong> JS-тесты шага 10 проверяют 204, 422, параллельное обновление сессии и поиск своего черновика.</p>"
+      },
+      {
+        type: "text",
+        html: "<p><code>fetch</code> возвращает HTTP-ответ и при статусе ошибки, поэтому проверяем <code>response.ok</code>. Ответ <code>204</code> не содержит JSON. Access-токен держим в памяти, refresh-токен — в <code>sessionStorage</code> вкладки. После обновления страницы восстанавливаем токены через <code>/users/refresh</code> и получаем текущий аккаунт через <code>/users/me</code>.</p>"
+      },
+      {
+        type: "text",
+        html: "<p><strong>Файл <code>app/frontend/api.js</code>.</strong> Полное содержимое после этого шага.</p>"
+      },
+      {
+        type: "code",
+        lang: "javascript",
+        copyable: true,
+        text: "(function () {\n  \"use strict\";\n  var app = window.Bukvitsa = window.Bukvitsa || {};\n  var accessToken = null;\n  var refreshPending = null;\n  var sessionGeneration = 0;\n  // shortcut: JavaScript can read this refresh token; use HttpOnly cookies before a public production deployment.\n  var key = \"bukvitsa:refresh-token\";\n\n  function error(status, detail) {\n    var message = typeof detail === \"string\" ? detail : \"Не удалось выполнить запрос.\";\n    var err = new Error(message);\n    err.status = status;\n    err.fields = {};\n    if (Array.isArray(detail)) {\n      detail.forEach(function (item) {\n        var name = (item.loc || []).filter(function (part) { return part !== \"body\"; })[0];\n        if (name) err.fields[name] = name === \"email\" ? \"Укажите корректный адрес электронной почты.\" : name === \"category_ids\" ? \"Выберите существующие категории с положительными ID.\" : \"Проверьте значение поля и допустимую длину.\";\n      });\n      err.message = \"Проверьте отмеченные поля.\";\n    }\n    var messages = {\n      \"Invalid credentials\": \"Неверная почта или пароль, либо сессия истекла.\",\n      \"Email already registered\": \"Аккаунт с такой почтой уже существует.\",\n      \"Published post not found\": \"Статья не найдена или больше не опубликована.\",\n      \"User not found\": \"Пользователь не найден.\",\n      \"Category not found\": \"Категория не найдена.\",\n      \"Category slug already exists\": \"Категория с таким slug уже существует.\",\n      \"Author not found\": \"Автор не найден.\",\n      \"Post not found\": \"Статья не найдена.\",\n      \"Reaction not found\": \"Реакция ещё не выбрана.\",\n      \"One or more categories were not found\": \"Одна из выбранных категорий больше недоступна.\",\n      \"Subscriptions can target only bloggers\": \"Подписка доступна только на аккаунт блогера.\",\n      \"An account cannot subscribe to itself\": \"Нельзя подписаться на собственный аккаунт.\",\n      \"Reactions can be added only to published posts\": \"Реагировать можно только на опубликованные статьи.\",\n      \"Comments can be added only to published posts\": \"Комментировать можно только опубликованные статьи.\",\n      \"A post needs text and at least one category to publish\": \"Для публикации нужны текст и хотя бы одна категория.\",\n      \"A published post needs text and at least one category\": \"У опубликованной статьи должны оставаться текст и категория.\",\n      \"A hidden post cannot be edited\": \"Скрытую статью нельзя редактировать.\",\n      \"Only a draft can be published\": \"Опубликовать можно только черновик.\"\n    };\n    if (messages[message]) err.message = messages[message];\n    else if (status === 403) err.message = \"Недостаточно прав для этого действия. Обновите профиль или войдите в другой аккаунт.\";\n    else if (status >= 500) err.message = \"Сервер не смог выполнить операцию. Повторите запрос позже.\";\n    else if (typeof detail === \"string\" && !/[А-Яа-яЁё]/.test(detail)) err.message = status === 409 ? \"Данные изменились или операция конфликтует с текущим состоянием. Обновите экран и проверьте значения.\" : \"Не удалось выполнить запрос. Проверьте данные и обновите экран.\";\n    if (message === \"Category slug already exists\") err.fields.slug = err.message;\n    if (message === \"Email already registered\") err.fields.email = err.message;\n    return err;\n  }\n\n  function storedToken() {\n    try { return window.sessionStorage.getItem(key); }\n    catch (cause) {\n      var err = error(0, \"Браузер запретил хранилище сессии. Разрешите его для входа.\");\n      err.cause = cause;\n      throw err;\n    }\n  }\n\n  function saveSession(pair) {\n    if (!pair || !pair.access_token || !pair.refresh_token) throw error(0, \"Сервер вернул неполный ответ входа.\");\n    try { window.sessionStorage.setItem(key, pair.refresh_token); }\n    catch (cause) {\n      var err = error(0, \"Не удалось сохранить сессию вкладки. Проверьте настройки браузера.\");\n      err.cause = cause;\n      throw err;\n    }\n    accessToken = pair.access_token;\n  }\n\n  function clearSession() {\n    accessToken = null;\n    sessionGeneration += 1;\n    try { window.sessionStorage.removeItem(key); }\n    catch (cause) {\n      var err = error(0, \"Не удалось очистить сессию вкладки. Закройте вкладку, чтобы завершить её.\");\n      err.cause = cause;\n      throw err;\n    }\n  }\n\n  function send(path, options, token) {\n    var headers = { \"Accept\": \"application/json\" };\n    var request = { method: options.method || \"GET\", headers: headers, credentials: \"same-origin\" };\n    if (token) headers.Authorization = \"Bearer \" + token;\n    if (Object.prototype.hasOwnProperty.call(options, \"body\")) {\n      headers[\"Content-Type\"] = \"application/json\";\n      request.body = JSON.stringify(options.body);\n    }\n    return window.fetch(path, request).catch(function (cause) {\n      var err = error(0, \"Нет соединения с сервером. Проверьте сеть и повторите запрос.\");\n      err.cause = cause;\n      throw err;\n    }).then(function (response) {\n      if (response.status === 204) return null;\n      return response.text().then(function (text) {\n        var data;\n        try { data = text ? JSON.parse(text) : null; }\n        catch (cause) {\n          var err = error(response.status, \"Сервер вернул ответ в неизвестном формате.\");\n          err.cause = cause;\n          throw err;\n        }\n        if (!response.ok) throw error(response.status, data && data.detail);\n        return data;\n      });\n    });\n  }\n\n  function refresh() {\n    if (refreshPending) return refreshPending;\n    var token;\n    try { token = storedToken(); }\n    catch (err) { return Promise.reject(err); }\n    if (!token) return Promise.reject(error(401, \"Войдите в аккаунт, чтобы продолжить.\"));\n    var generation = sessionGeneration;\n    refreshPending = send(\"/users/refresh\", { method: \"POST\", body: { refresh_token: token } }, null).then(function (pair) {\n      if (generation !== sessionGeneration) throw error(401, \"Сессия завершена.\");\n      saveSession(pair);\n    }).then(function () { refreshPending = null; }, function (err) {\n      refreshPending = null;\n      if (err.status === 401 && generation === sessionGeneration) clearSession();\n      throw err;\n    });\n    return refreshPending;\n  }\n\n  function request(path, options) {\n    options = options || {};\n    var startedWith = accessToken;\n    function execute() { return send(path, options, options.auth ? accessToken : null); }\n    var ready = options.auth && !accessToken ? refresh() : Promise.resolve();\n    return ready.then(execute).catch(function (err) {\n      if (!options.auth || err.status !== 401) throw err;\n      if (!startedWith) { clearSession(); throw err; }\n      var renewed = accessToken && accessToken !== startedWith ? Promise.resolve() : refresh();\n      return renewed.then(execute).catch(function (next) {\n        if (next.status === 401) clearSession();\n        throw next;\n      });\n    });\n  }\n\n  function login(email, password) {\n    return request(\"/users/login\", { method: \"POST\", body: { email: email, password: password } }).then(function (pair) {\n      sessionGeneration += 1;\n      saveSession(pair);\n      return request(\"/users/me\", { auth: true });\n    });\n  }\n\n  function restore() {\n    var token;\n    try { token = storedToken(); }\n    catch (err) { return Promise.reject(err); }\n    if (!token) return Promise.resolve(null);\n    return refresh().then(function () { return request(\"/users/me\", { auth: true }); });\n  }\n\n  function findOwnPost(id, offset) {\n    // shortcut: scan own pages; add an authenticated detail endpoint when author libraries become large.\n    offset = offset || 0;\n    return request(\"/posts/mine?offset=\" + offset + \"&limit=20\", { auth: true }).then(function (posts) {\n      var found = posts.filter(function (post) { return post.id === id; })[0];\n      if (found) return found;\n      if (posts.length === 20) return findOwnPost(id, offset + 20);\n      throw error(404, \"В ваших статьях нет этого материала.\");\n    });\n  }\n\n  app.api = { request: request, login: login, restore: restore, logout: clearSession, findOwnPost: findOwnPost, error: error };\n}());\n"
+      },
+      {
+        type: "text",
+        html: "<p>Общий <code>refreshPending</code> объединяет одновременные запросы обновления. После 401 запрос повторяется один раз; повторный отказ завершает локальную сессию. Ошибка сети не удаляет refresh-токен, чтобы пользователь мог повторить действие. Счётчик <code>sessionGeneration</code> не позволяет позднему ответу refresh восстановить уже завершённую сессию.</p>"
+      },
+      {
+        type: "text",
+        html: "<p><code>findOwnPost</code> нужен из-за существующего контракта: публичный <code>GET /posts/{id}</code> не возвращает draft и hidden. Функция последовательно читает страницы <code>/posts/mine</code> до нужного ID или конца списка. При большой библиотеке автора такой обход станет дорогим — тогда проекту понадобится отдельный защищённый маршрут чтения собственной статьи.</p>"
+      },
+      {
+        type: "table",
+        caption: "Как ответ сервера меняет интерфейс",
+        head: [
+          "Ситуация",
+          "Поведение"
+        ],
+        rows: [
+          [
+            "Загрузка списка",
+            "Скелетон и сообщение загрузки; старые данные не выдаются за свежие."
+          ],
+          [
+            "401",
+            "Одно обновление access-токена и повтор; при отказе — предложение войти."
+          ],
+          [
+            "403",
+            "Понятное сообщение о недостаточных правах; серверные ограничения сохраняются."
+          ],
+          [
+            "404 статьи",
+            "Экран недоступного материала. 404 собственной реакции означает, что реакция ещё не выбрана."
+          ],
+          [
+            "409",
+            "Сообщение о конфликте; форма остаётся заполненной. Автоматически повторять изменение не нужно."
+          ],
+          [
+            "422",
+            "Ошибки связываются с полями; фокус переходит к ошибочному вводу."
+          ],
+          [
+            "204",
+            "Операция подтверждена; разбор JSON не выполняется."
+          ],
+          [
+            "Ошибка сети",
+            "Понятное объяснение и возможность повторить действие; введённый текст сохраняется."
+          ]
+        ]
+      },
+      {
+        type: "note",
+        tone: "warning",
+        html: "<p>Это учебная схема сессии. JavaScript имеет доступ к sessionStorage, поэтому безопасный вывод текста обязателен. Перед публичным production-развёртыванием потребуется отдельный поток с защищённой HttpOnly cookie. Текущий API не отзывает refresh-токен при выходе: кнопка «Выйти» очищает сессию вкладки.</p>"
+      },
+      {
+        type: "quiz",
+        id: "q2",
+        question: "Читатель изменил JavaScript в DevTools и показал себе кнопку «Опубликовать». Что сохраняет запрет публикации?",
+        options: [
+          "Скрытая CSS-кнопка: браузер не отправит запрос из изменённого интерфейса.",
+          "Проверка роли, владельца и состояния статьи на сервере при каждом запросе.",
+          "Передача role: blogger вместе с телом запроса.",
+          "Проверка роли только при первоначальном входе: её значение никогда не меняется."
+        ],
+        correct: [
+          1
+        ],
+        multiple: false,
+        explanation: "Интерфейс помогает выбрать доступное действие, а сервер проверяет право выполнить его. В существующем API роль берётся из БД; изменение DOM, тела запроса или старый токен не назначают пользователю новую роль."
+      },
+      {
+        type: "heading",
+        text: "Шаг 9. Соберите экраны и пользовательские действия"
+      },
+      {
+        type: "text",
+        html: "<p><strong>До шага:</strong> готов общий API-клиент. <strong>Действие:</strong> создайте <code>app.js</code> из полного листинга ниже. <strong>Результат:</strong> все 13 экранов и действия работают с настоящими данными. <strong>Проверка:</strong> пройдите сценарии каждой роли, обновите страницу редактора и проверьте отмену ухода с несохранённым текстом.</p>"
+      },
+      {
+        type: "list",
+        ordered: false,
+        items: [
+          "element и link создают DOM; пользовательские значения передаются через textContent, поэтому HTML в тексте не исполняется.",
+          "intro, form, field, bindForm и postRows переиспользуют одинаковую структуру. Ошибки связываются с полями через aria-describedby и aria-invalid.",
+          "viewList, viewArticle, viewSubscriptions, viewProfile и viewAuth обслуживают чтение и аккаунт. Данные подтверждает API, затем меняется экран.",
+          "viewEditor сначала сохраняет статью, затем вызывает publish. Пока форма отправляется, повторная отправка блокируется. При отказе публикации остаётся ID сохранённого черновика.",
+          "viewCategories и viewRoles используют существующие операции администратора. Скрытие статей и комментариев выполняется внутри просмотра статьи.",
+          "route выбирает экран по hash и повторно получает /users/me для защищённых страниц. Счётчик version защищает активный экран от позднего ответа старого запроса.",
+          "navigate, диалог и beforeunload предупреждают об уходе из несохранённого редактора. Отказ в диалоге оставляет введённый текст на месте."
+        ]
+      },
+      {
+        type: "text",
+        html: "<p><strong>Файл <code>app/frontend/app.js</code>.</strong> Полное содержимое после этого шага.</p>"
+      },
+      {
+        type: "text",
+        html: "<details><summary>Полный код app/frontend/app.js — раскрыть листинг</summary><pre class=\"block block-code code-copyable\"><code>(function () {\n  &quot;use strict&quot;;\n  var app = window.Bukvitsa;\n  var api = app.api;\n  var main = document.getElementById(&quot;main&quot;);\n  var nav = document.getElementById(&quot;navigation&quot;);\n  var menu = document.getElementById(&quot;menu-toggle&quot;);\n  var dialog = document.getElementById(&quot;confirmation&quot;);\n  var user = null;\n  var profiles = {};\n  var categoryRequest = null;\n  var version = 0;\n  var dirty = false;\n  var activeHash = window.location.hash || &quot;#/&quot;;\n  var toastTimer;\n  var roles = { reader: &quot;читатель&quot;, blogger: &quot;блогер&quot;, moderator: &quot;модератор&quot;, admin: &quot;администратор&quot; };\n  var statuses = { draft: &quot;Черновик&quot;, published: &quot;Опубликовано&quot;, hidden: &quot;Скрыто · только чтение&quot; };\n\n  function element(tag, className, text) {\n    var node = document.createElement(tag);\n    if (className) node.className = className;\n    if (text !== undefined) node.textContent = text;\n    return node;\n  }\n\n  function link(text, href, className) {\n    var node = element(&quot;a&quot;, className, text);\n    node.href = href;\n    return node;\n  }\n\n  function button(text, className) {\n    var node = element(&quot;button&quot;, className || &quot;button&quot;, text);\n    node.type = &quot;button&quot;;\n    return node;\n  }\n\n  function intro(eyebrow, title, description, host) {\n    var box = element(&quot;section&quot;, &quot;intro&quot;);\n    box.appendChild(element(&quot;p&quot;, &quot;eyebrow&quot;, eyebrow));\n    var heading = element(&quot;h1&quot;);\n    title.split(&quot;\\n&quot;).forEach(function (line, i) {\n      if (i) heading.appendChild(document.createElement(&quot;br&quot;));\n      heading.appendChild(document.createTextNode(line));\n    });\n    box.appendChild(heading);\n    if (description) box.appendChild(element(&quot;p&quot;, &quot;&quot;, description));\n    (host || main).appendChild(box);\n    document.title = title.replace(/\\n/g, &quot; &quot;) + &quot; — Буквица&quot;;\n    return box;\n  }\n\n  function toast(message) {\n    var node = document.getElementById(&quot;toast&quot;);\n    window.clearTimeout(toastTimer);\n    node.textContent = message;\n    node.hidden = false;\n    toastTimer = window.setTimeout(function () { node.hidden = true; }, 5000);\n  }\n\n  function confirmAction(title, description, action) {\n    document.getElementById(&quot;confirmation-title&quot;).textContent = title;\n    document.getElementById(&quot;confirmation-body&quot;).textContent = description;\n    document.getElementById(&quot;confirm-action&quot;).textContent = action || &quot;Подтвердить&quot;;\n    dialog.returnValue = &quot;cancel&quot;;\n    return new Promise(function (resolve) {\n      function done() {\n        dialog.removeEventListener(&quot;close&quot;, done);\n        resolve(dialog.returnValue === &quot;confirm&quot;);\n      }\n      dialog.addEventListener(&quot;close&quot;, done);\n      dialog.showModal();\n    });\n  }\n\n  function renderNav() {\n    nav.replaceChildren();\n    var items = [[&quot;Публикации&quot;, &quot;#/&quot;]];\n    if (user) {\n      items.push([&quot;Лента&quot;, &quot;#/feed&quot;], [&quot;Подписки&quot;, &quot;#/subscriptions&quot;]);\n      if (user.role === &quot;blogger&quot;) items.push([&quot;Мои статьи&quot;, &quot;#/mine&quot;]);\n      if (user.role === &quot;admin&quot;) items.push([&quot;Категории&quot;, &quot;#/admin/categories&quot;], [&quot;Роли&quot;, &quot;#/admin/roles&quot;]);\n      items.push([&quot;Профиль&quot;, &quot;#/profile&quot;, &quot;account-link&quot;]);\n    } else items.push([&quot;Войти&quot;, &quot;#/login&quot;, &quot;account-link&quot;], [&quot;Регистрация&quot;, &quot;#/register&quot;]);\n    items.forEach(function (item) {\n      var a = link(item[0], item[1], item[2]);\n      if ((window.location.hash || &quot;#/&quot;).split(&quot;?&quot;)[0] === item[1]) a.setAttribute(&quot;aria-current&quot;, &quot;page&quot;);\n      nav.appendChild(a);\n    });\n  }\n\n  function loading() {\n    main.replaceChildren();\n    main.setAttribute(&quot;aria-busy&quot;, &quot;true&quot;);\n    var label = element(&quot;p&quot;, &quot;loading&quot;, &quot;Загружаем содержимое…&quot;);\n    label.setAttribute(&quot;role&quot;, &quot;status&quot;);\n    main.appendChild(label);\n    [&quot;skeleton short&quot;, &quot;skeleton&quot;, &quot;skeleton short&quot;].forEach(function (cls) {\n      var line = element(&quot;div&quot;, cls);\n      line.setAttribute(&quot;aria-hidden&quot;, &quot;true&quot;);\n      main.appendChild(line);\n    });\n  }\n\n  function message(host, title, body, error) {\n    var box = element(&quot;section&quot;, error ? &quot;error-panel&quot; : &quot;empty&quot;);\n    box.appendChild(element(&quot;h2&quot;, &quot;&quot;, title));\n    box.appendChild(element(&quot;p&quot;, &quot;&quot;, body));\n    host.appendChild(box);\n    return box;\n  }\n\n  function showError(err, retry) {\n    main.replaceChildren();\n    main.setAttribute(&quot;aria-busy&quot;, &quot;false&quot;);\n    if (err.status === 401) { user = null; renderNav(); }\n    intro(&quot;НЕ УДАЛОСЬ ОТКРЫТЬ ЭКРАН&quot;, err.status === 403 ? &quot;Недостаточно прав&quot; : err.status === 404 ? &quot;Материал недоступен&quot; : &quot;Попробуем ещё раз&quot;, err.message);\n    var actions = element(&quot;div&quot;, &quot;actions&quot;);\n    if (err.status === 401) actions.appendChild(link(&quot;Войти&quot;, &quot;#/login&quot;, &quot;button&quot;));\n    else if (retry) { var again = button(&quot;Повторить&quot;); again.onclick = route; actions.appendChild(again); }\n    actions.appendChild(link(&quot;К публикациям&quot;, &quot;#/&quot;, &quot;button secondary&quot;));\n    main.appendChild(actions);\n  }\n\n  function form(host, narrow) {\n    var node = element(&quot;form&quot;, narrow ? &quot;form narrow&quot; : &quot;form&quot;);\n    node._fields = {};\n    node._errors = {};\n    node._error = element(&quot;div&quot;, &quot;form-error&quot;);\n    node._error.setAttribute(&quot;role&quot;, &quot;alert&quot;);\n    node._error.hidden = true;\n    node.appendChild(node._error);\n    host.appendChild(node);\n    return node;\n  }\n\n  function field(parent, name, labelText, type, value, help) {\n    var box = element(&quot;div&quot;, &quot;field&quot;);\n    var id = &quot;field-&quot; + name;\n    var label = element(&quot;label&quot;, &quot;&quot;, labelText);\n    label.htmlFor = id;\n    var input = element(type === &quot;textarea&quot; ? &quot;textarea&quot; : type === &quot;select&quot; ? &quot;select&quot; : &quot;input&quot;);\n    input.id = id;\n    input.name = name;\n    if (input.tagName === &quot;INPUT&quot;) input.type = type || &quot;text&quot;;\n    if (value !== undefined) input.value = value;\n    var hint = element(&quot;span&quot;, &quot;field-help&quot;, help || &quot;&quot;);\n    hint.id = id + &quot;-help&quot;;\n    hint.hidden = !help;\n    var error = element(&quot;span&quot;, &quot;field-error&quot;);\n    error.id = id + &quot;-error&quot;;\n    error.setAttribute(&quot;aria-live&quot;, &quot;polite&quot;);\n    input.setAttribute(&quot;aria-describedby&quot;, hint.id + &quot; &quot; + error.id);\n    box.appendChild(label); box.appendChild(input); box.appendChild(hint); box.appendChild(error);\n    parent.appendChild(box);\n    parent._fields[name] = input;\n    parent._errors[name] = error;\n    return input;\n  }\n\n  function formError(node, err) {\n    node._error.textContent = err.message;\n    node._error.hidden = false;\n    Object.keys(err.fields || {}).forEach(function (name) {\n      if (node._errors[name]) node._errors[name].textContent = err.fields[name];\n      if (node._fields[name]) node._fields[name].setAttribute(&quot;aria-invalid&quot;, &quot;true&quot;);\n    });\n    if (err.status === 401 &amp;&amp; !node._authForm) {\n      user = null; renderNav();\n      node._error.appendChild(document.createTextNode(&quot; Текст сохранён в открытой форме. &quot;));\n      node._error.appendChild(link(&quot;Войти&quot;, &quot;#/login&quot;));\n    }\n    var invalid = node.querySelector(&#x27;[aria-invalid=&quot;true&quot;]&#x27;);\n    if (invalid) invalid.focus();\n  }\n\n  function bindForm(node, action) {\n    node.addEventListener(&quot;submit&quot;, function (event) {\n      event.preventDefault();\n      if (node._busy || !node.reportValidity()) return;\n      node._busy = true;\n      node._error.hidden = true;\n      Object.keys(node._errors).forEach(function (name) {\n        node._errors[name].textContent = &quot;&quot;;\n        if (node._fields[name]) node._fields[name].removeAttribute(&quot;aria-invalid&quot;);\n      });\n      var submitter = event.submitter;\n      var buttons = Array.prototype.slice.call(node.querySelectorAll(&quot;button&quot;));\n      buttons.forEach(function (item) { item.disabled = true; });\n      node.setAttribute(&quot;aria-busy&quot;, &quot;true&quot;);\n      Promise.resolve().then(function () { return action(submitter); }).catch(function (err) {\n        formError(node, err);\n      }).then(function () {\n        node._busy = false;\n        buttons.forEach(function (item) { item.disabled = false; });\n        node.setAttribute(&quot;aria-busy&quot;, &quot;false&quot;);\n      });\n    });\n  }\n\n  function submit(node, label, value, secondary) {\n    var item = button(label, secondary ? &quot;button secondary&quot; : &quot;button&quot;);\n    item.type = &quot;submit&quot;;\n    item.value = value || &quot;save&quot;;\n    node.appendChild(item);\n    return item;\n  }\n\n  function profile(id) {\n    if (!profiles[id]) profiles[id] = api.request(&quot;/users/&quot; + id + &quot;/profile&quot;).catch(function (err) { delete profiles[id]; throw err; });\n    return profiles[id];\n  }\n\n  function allPages(path, auth, offset, found) {\n    offset = offset || 0; found = found || [];\n    var separator = path.indexOf(&quot;?&quot;) &lt; 0 ? &quot;?&quot; : &quot;&amp;&quot;;\n    return api.request(path + separator + &quot;offset=&quot; + offset + &quot;&amp;limit=100&quot;, { auth: !!auth }).then(function (rows) {\n      var result = found.concat(rows);\n      return rows.length === 100 ? allPages(path, auth, offset + 100, result) : result;\n    });\n  }\n\n  function categories() {\n    if (!categoryRequest) categoryRequest = allPages(&quot;/categories&quot;, false).catch(function (err) { categoryRequest = null; throw err; });\n    return categoryRequest;\n  }\n\n  function hydrate(posts) {\n    var ids = {};\n    posts.forEach(function (post) { ids[post.author_id] = true; });\n    return Promise.all(Object.keys(ids).map(function (id) { return profile(id); }));\n  }\n\n  function date(value) {\n    return new Date(value).toLocaleDateString(&quot;ru-RU&quot;, { day: &quot;numeric&quot;, month: &quot;long&quot; });\n  }\n\n  function pagination(host, count, offset, makeHref) {\n    var actions = element(&quot;div&quot;, &quot;actions&quot;);\n    actions.setAttribute(&quot;role&quot;, &quot;navigation&quot;);\n    actions.setAttribute(&quot;aria-label&quot;, &quot;Страницы списка&quot;);\n    if (offset) actions.appendChild(link(&quot;Предыдущая&quot;, makeHref(Math.max(0, offset - 20)), &quot;button secondary&quot;));\n    if (count === 20) actions.appendChild(link(&quot;Следующая&quot;, makeHref(offset + 20), &quot;button secondary&quot;));\n    host.appendChild(actions);\n  }\n\n  function postRows(host, posts, authors, cats, own) {\n    var names = {}, categoryNames = {};\n    authors.forEach(function (author) { names[author.id] = author.display_name; });\n    cats.forEach(function (category) { categoryNames[category.id] = category.name; });\n    posts.forEach(function (post) {\n      var row = element(&quot;article&quot;, &quot;post-row&quot;);\n      var meta = element(&quot;div&quot;, &quot;post-meta&quot;);\n      meta.appendChild(link(names[post.author_id], &quot;#/users/&quot; + post.author_id));\n      meta.appendChild(element(&quot;span&quot;, &quot;&quot;, &quot;· &quot; + date(post.published_at || post.created_at)));\n      row.appendChild(meta);\n      var heading = element(&quot;h2&quot;);\n      heading.appendChild(link(post.title, own ? &quot;#/editor/&quot; + post.id : &quot;#/posts/&quot; + post.id));\n      row.appendChild(heading);\n      var text = post.body.replace(/\\s+/g, &quot; &quot;).trim();\n      row.appendChild(element(&quot;p&quot;, &quot;excerpt&quot;, text.slice(0, 160) + (text.length &gt; 160 ? &quot;…&quot; : &quot;&quot;)));\n      var tags = element(&quot;div&quot;, &quot;tags&quot;);\n      post.category_ids.forEach(function (id) { tags.appendChild(link(categoryNames[id] || &quot;Категория &quot; + id, &quot;#/?category=&quot; + id)); });\n      row.appendChild(tags);\n      if (own) row.appendChild(element(&quot;span&quot;, &quot;status&quot;, statuses[post.status]));\n      host.appendChild(row);\n    });\n  }\n\n  function aside(host, cats, author) {\n    var side = element(&quot;aside&quot;, &quot;sidebar&quot;);\n    var box = element(&quot;section&quot;, &quot;context&quot;);\n    box.appendChild(element(&quot;h3&quot;, &quot;&quot;, author ? &quot;Об авторе&quot; : &quot;Читайте по интересам&quot;));\n    box.appendChild(element(&quot;p&quot;, &quot;&quot;, author ? author.display_name + &quot; · &quot; + roles[author.role] : &quot;Выберите категорию или подпишитесь на автора — его новые тексты появятся в вашей ленте.&quot;));\n    if (author) box.appendChild(link(&quot;Профиль автора&quot;, &quot;#/users/&quot; + author.id));\n    side.appendChild(box);\n    if (cats &amp;&amp; cats.length) {\n      var links = element(&quot;div&quot;, &quot;sidebar-links&quot;);\n      links.appendChild(element(&quot;p&quot;, &quot;eyebrow&quot;, &quot;КАТЕГОРИИ&quot;));\n      cats.forEach(function (cat) { links.appendChild(link(cat.name, &quot;#/?category=&quot; + cat.id)); });\n      side.appendChild(links);\n    }\n    host.appendChild(side);\n    return side;\n  }\n\n  function viewList(kind, params, current) {\n    var currentVersion = version;\n    var offset = numberParam(params, &quot;offset&quot;, 0);\n    var category = numberParam(params, &quot;category&quot;, 0);\n    var authorId = kind === &quot;author&quot; ? current : 0;\n    var path = kind === &quot;feed&quot; ? &quot;/subscriptions/feed&quot; : kind === &quot;mine&quot; ? &quot;/posts/mine&quot; : &quot;/posts&quot;;\n    path += &quot;?offset=&quot; + offset + &quot;&amp;limit=20&quot; + (category ? &quot;&amp;category_id=&quot; + category : &quot;&quot;) + (authorId ? &quot;&amp;author_id=&quot; + authorId : &quot;&quot;);\n    return Promise.all([api.request(path, { auth: kind === &quot;feed&quot; || kind === &quot;mine&quot; }), categories(), authorId ? profile(authorId) : Promise.resolve(null)]).then(function (data) {\n      return hydrate(data[0]).then(function (authors) { return { posts: data[0], cats: data[1], author: data[2], authors: authors }; });\n    }).then(function (data) {\n      if (currentVersion !== version) return;\n      main.replaceChildren();\n      var titles = { catalog: [&quot;НЕЗАВИСИМЫЕ ГОЛОСА&quot;, &quot;Слова складываются\\nв истории&quot;, &quot;Статьи, заметки и наблюдения — в своём темпе.&quot;], feed: [&quot;ЛИЧНАЯ ЛЕНТА&quot;, &quot;Авторы, которых\\nвы читаете&quot;, &quot;Новые публикации авторов из ваших подписок.&quot;], mine: [&quot;МАСТЕРСКАЯ АВТОРА&quot;, &quot;Ваши тексты.\\nВаш голос.&quot;, &quot;Черновики, опубликованные и скрытые материалы.&quot;] };\n      var title = data.author ? [&quot;ПРОФИЛЬ / ID &quot; + data.author.id, data.author.display_name, &quot;Роль: &quot; + roles[data.author.role] + &quot;. Публикации этого автора.&quot;] : titles[kind];\n      var top = intro(title[0], title[1], title[2]);\n      if (kind === &quot;mine&quot;) { var controls = element(&quot;div&quot;, &quot;actions&quot;); controls.appendChild(link(&quot;Написать статью&quot;, &quot;#/editor&quot;, &quot;button&quot;)); top.appendChild(controls); }\n      var layout = element(&quot;div&quot;, &quot;split&quot;); var list = element(&quot;section&quot;); layout.appendChild(list); main.appendChild(layout);\n      if (kind === &quot;catalog&quot;) {\n        var filters = element(&quot;div&quot;, &quot;filters&quot;);\n        [{ id: 0, name: &quot;Все темы&quot; }].concat(data.cats).forEach(function (cat) {\n          var chip = link(cat.name, cat.id ? &quot;#/?category=&quot; + cat.id : &quot;#/&quot;, &quot;chip&quot;);\n          if (cat.id === category) chip.setAttribute(&quot;aria-current&quot;, &quot;true&quot;);\n          filters.appendChild(chip);\n        });\n        list.appendChild(filters);\n      }\n      if (data.author) subscriptionControl(top, data.author, currentVersion);\n      if (!data.posts.length) message(list, offset ? &quot;Больше публикаций нет&quot; : kind === &quot;mine&quot; ? &quot;Первый текст ещё впереди&quot; : &quot;Здесь пока тихо&quot;, kind === &quot;feed&quot; ? &quot;Подпишитесь на автора, чтобы читать его новые статьи в этой ленте.&quot; : &quot;Попробуйте другую категорию или вернитесь позже.&quot;);\n      postRows(list, data.posts, data.authors, data.cats, kind === &quot;mine&quot;);\n      var base = kind === &quot;catalog&quot; ? &quot;#/&quot; : kind === &quot;author&quot; ? &quot;#/users/&quot; + authorId : &quot;#/&quot; + kind;\n      pagination(list, data.posts.length, offset, function (next) { return base + &quot;?offset=&quot; + next + (category ? &quot;&amp;category=&quot; + category : &quot;&quot;); });\n      aside(layout, data.cats);\n    });\n  }\n\n  function subscriptionControl(host, author, currentVersion) {\n    if (author.role !== &quot;blogger&quot; || user &amp;&amp; author.id === user.id) return;\n    var actions = element(&quot;div&quot;, &quot;actions&quot;); host.appendChild(actions);\n    if (!user) { actions.appendChild(link(&quot;Войти и подписаться&quot;, &quot;#/login&quot;, &quot;button&quot;)); return; }\n    var action = button(&quot;Проверяем подписку…&quot;); action.disabled = true; actions.appendChild(action);\n    var feedback = element(&quot;p&quot;, &quot;form-error&quot;); feedback.setAttribute(&quot;role&quot;, &quot;alert&quot;); host.appendChild(feedback);\n    var subscribed = false;\n    function update() { action.textContent = subscribed ? &quot;Отписаться&quot; : &quot;Подписаться&quot;; action.setAttribute(&quot;aria-pressed&quot;, String(subscribed)); action.disabled = false; }\n    allPages(&quot;/subscriptions&quot;, true).then(function (rows) {\n      if (version !== currentVersion) return;\n      subscribed = rows.some(function (row) { return row.author_id === author.id; });\n      update();\n    }).catch(function (err) { if (version === currentVersion) { feedback.textContent = err.message; action.textContent = &quot;Не удалось проверить подписку&quot;; } });\n    action.onclick = function () {\n      action.disabled = true; feedback.textContent = &quot;&quot;;\n      api.request(&quot;/subscriptions/&quot; + author.id, { auth: true, method: subscribed ? &quot;DELETE&quot; : &quot;PUT&quot; }).then(function () {\n        subscribed = !subscribed; update(); toast(subscribed ? &quot;Подписка добавлена&quot; : &quot;Подписка отменена&quot;);\n      }).catch(function (err) { feedback.textContent = err.message; action.disabled = false; });\n    };\n  }\n\n  function viewAuth(register) {\n    main.replaceChildren();\n    var layout = element(&quot;div&quot;, &quot;auth-layout&quot;); main.appendChild(layout);\n    intro(register ? &quot;НОВЫЙ ЧИТАТЕЛЬ&quot; : &quot;С ВОЗВРАЩЕНИЕМ&quot;, register ? &quot;Начните со своего\\nинтереса.&quot; : &quot;Рады вас читать.&quot;, register ? &quot;Создайте аккаунт читателя. Публичное имя можно изменить в профиле.&quot; : &quot;Войдите, чтобы комментировать и следить за авторами.&quot;, layout);\n    var node = form(layout);\n    node._authForm = true;\n    var email = field(node, &quot;email&quot;, &quot;Электронная почта&quot;, &quot;email&quot;, &quot;&quot;); email.required = true; email.autocomplete = &quot;email&quot;;\n    var password = field(node, &quot;password&quot;, &quot;Пароль&quot;, &quot;password&quot;, &quot;&quot;, &quot;Пароль ограничен 72 байтами UTF-8.&quot;); password.required = true; password.autocomplete = register ? &quot;new-password&quot; : &quot;current-password&quot;;\n    submit(node, register ? &quot;Создать аккаунт&quot; : &quot;Войти&quot;);\n    node.appendChild(link(register ? &quot;Уже есть аккаунт? Войти&quot; : &quot;Нет аккаунта? Зарегистрироваться&quot;, register ? &quot;#/login&quot; : &quot;#/register&quot;));\n    bindForm(node, function () {\n      if (new TextEncoder().encode(password.value).length &gt; 72) {\n        var err = api.error(422, &quot;Пароль слишком длинный.&quot;); err.fields.password = &quot;Допускается не более 72 байт UTF-8.&quot;; throw err;\n      }\n      var ready = register ? api.request(&quot;/users/register&quot;, { method: &quot;POST&quot;, body: { email: email.value, password: password.value } }) : Promise.resolve();\n      return ready.then(function () { return api.login(email.value, password.value); }).then(function (account) {\n        user = account; profiles = {}; renderNav(); toast(register ? &quot;Аккаунт создан&quot; : &quot;Вы вошли в аккаунт&quot;); navigate(register ? &quot;#/profile&quot; : &quot;#/feed&quot;);\n      });\n    });\n  }\n\n  function viewProfile() {\n    main.replaceChildren();\n    intro(&quot;ЛИЧНЫЙ КАБИНЕТ&quot;, &quot;Ваш профиль&quot;, &quot;Так вас видят читатели и авторы.&quot;);\n    var node = form(main, true);\n    var name = field(node, &quot;display_name&quot;, &quot;Публичное имя&quot;, &quot;text&quot;, user.display_name); name.required = true; name.maxLength = 80; name.autocomplete = &quot;nickname&quot;;\n    node.appendChild(element(&quot;p&quot;, &quot;field-help&quot;, &quot;Роль: &quot; + roles[user.role] + &quot; · ID &quot; + user.id));\n    submit(node, &quot;Сохранить имя&quot;);\n    var logout = button(&quot;Выйти&quot;, &quot;button secondary&quot;);\n    logout.onclick = function () {\n      try { api.logout(); user = null; profiles = {}; renderNav(); navigate(&quot;#/&quot;); toast(&quot;Вы вышли из аккаунта&quot;); }\n      catch (err) { formError(node, err); }\n    };\n    node.appendChild(logout);\n    bindForm(node, function () {\n      return api.request(&quot;/users/me/profile&quot;, { auth: true, method: &quot;PATCH&quot;, body: { display_name: name.value } }).then(function (account) {\n        user.display_name = account.display_name; delete profiles[user.id]; toast(&quot;Публичное имя сохранено&quot;);\n      });\n    });\n  }\n\n  function viewSubscriptions(params) {\n    var currentVersion = version, offset = numberParam(params, &quot;offset&quot;, 0);\n    return api.request(&quot;/subscriptions?offset=&quot; + offset + &quot;&amp;limit=20&quot;, { auth: true }).then(function (rows) {\n      return Promise.all(rows.map(function (row) { return profile(row.author_id); })).then(function (authors) { return { rows: rows, authors: authors }; });\n    }).then(function (data) {\n      if (version !== currentVersion) return;\n      main.replaceChildren(); intro(&quot;ВАШ КРУГ&quot;, &quot;Подписки&quot;, &quot;Новые публикации этих авторов появляются в личной ленте.&quot;);\n      var host = element(&quot;section&quot;); host.style.maxWidth = &quot;824px&quot;; main.appendChild(host);\n      if (!data.rows.length) message(host, offset ? &quot;Больше подписок нет&quot; : &quot;Вы ещё не выбрали авторов&quot;, &quot;Откройте публикацию и перейдите в профиль её автора.&quot;);\n      data.authors.forEach(function (author) {\n        var row = element(&quot;article&quot;, &quot;author-row&quot;), text = element(&quot;div&quot;);\n        text.appendChild(element(&quot;h2&quot;, &quot;&quot;, author.display_name)); text.appendChild(link(&quot;Открыть профиль автора&quot;, &quot;#/users/&quot; + author.id)); row.appendChild(text);\n        var action = button(&quot;Отписаться&quot;, &quot;button secondary&quot;); row.appendChild(action);\n        var feedback = element(&quot;p&quot;, &quot;form-error&quot;); feedback.setAttribute(&quot;role&quot;, &quot;alert&quot;); text.appendChild(feedback);\n        action.onclick = function () {\n          action.disabled = true; feedback.textContent = &quot;&quot;;\n          api.request(&quot;/subscriptions/&quot; + author.id, { auth: true, method: &quot;DELETE&quot; }).then(function () {\n            row.remove(); toast(&quot;Подписка отменена&quot;);\n            if (!host.querySelector(&quot;.author-row&quot;)) message(host, &quot;Список подписок пуст&quot;, &quot;Выберите автора в каталоге публикаций.&quot;);\n          }).catch(function (err) { feedback.textContent = err.message; action.disabled = false; });\n        };\n        host.appendChild(row);\n      });\n      pagination(host, data.rows.length, offset, function (next) { return &quot;#/subscriptions?offset=&quot; + next; });\n    });\n  }\n\n  function viewArticle(id, params) {\n    var currentVersion = version, offset = numberParam(params, &quot;comments&quot;, 0);\n    return Promise.all([api.request(&quot;/posts/&quot; + id), api.request(&quot;/comments?post_id=&quot; + id + &quot;&amp;offset=&quot; + offset + &quot;&amp;limit=20&quot;), categories()]).then(function (data) {\n      return Promise.all([profile(data[0].author_id), Promise.all(data[1].map(function (comment) { return profile(comment.author_id); }))]).then(function (people) { return { post: data[0], comments: data[1], cats: data[2], author: people[0], commenters: people[1] }; });\n    }).then(function (data) {\n      if (version !== currentVersion) return;\n      main.replaceChildren(); main.appendChild(link(&quot;← Публикации&quot;, &quot;#/&quot;));\n      main.appendChild(element(&quot;h1&quot;, &quot;article-title&quot;, data.post.title)); document.title = data.post.title + &quot; — Буквица&quot;;\n      var meta = element(&quot;div&quot;, &quot;post-meta article-meta&quot;); meta.appendChild(link(data.author.display_name, &quot;#/users/&quot; + data.author.id)); meta.appendChild(element(&quot;span&quot;, &quot;&quot;, &quot;· &quot; + date(data.post.published_at))); main.appendChild(meta);\n      var layout = element(&quot;div&quot;, &quot;split&quot;), content = element(&quot;article&quot;); layout.appendChild(content); main.appendChild(layout);\n      content.appendChild(element(&quot;div&quot;, &quot;article-body&quot;, data.post.body));\n      var reactionHost = element(&quot;div&quot;); content.appendChild(reactionHost); reactionControls(reactionHost, id, currentVersion);\n      if (user &amp;&amp; user.role === &quot;blogger&quot; &amp;&amp; user.id === data.post.author_id) content.appendChild(link(&quot;Редактировать статью&quot;, &quot;#/editor/&quot; + id, &quot;text-button&quot;));\n      if (user &amp;&amp; (user.role === &quot;moderator&quot; || user.role === &quot;admin&quot;)) {\n        var hide = button(&quot;Скрыть статью&quot;, &quot;text-button danger&quot;); content.appendChild(hide);\n        var hideError = element(&quot;p&quot;, &quot;form-error&quot;); hideError.setAttribute(&quot;role&quot;, &quot;alert&quot;); content.appendChild(hideError);\n        hide.onclick = function () {\n          confirmAction(&quot;Скрыть публикацию?&quot;, &quot;Текст сохранится, но статья и её комментарии исчезнут из публичного доступа.&quot;, &quot;Скрыть&quot;).then(function (confirmed) {\n            if (!confirmed) return;\n            hide.disabled = true;\n            return api.request(&quot;/posts/&quot; + id + &quot;/hide&quot;, { auth: true, method: &quot;POST&quot; }).then(function () { toast(&quot;Публикация скрыта&quot;); navigate(&quot;#/&quot;); });\n          }).catch(function (err) { hideError.textContent = err.message; hide.disabled = false; });\n        };\n      }\n      var discussion = element(&quot;section&quot;, &quot;discussion&quot;); discussion.appendChild(element(&quot;h2&quot;, &quot;&quot;, &quot;Обсуждение&quot;)); content.appendChild(discussion);\n      var commentsHost = element(&quot;div&quot;); discussion.appendChild(commentsHost);\n      if (!data.comments.length) message(commentsHost, &quot;Обсуждение ещё не началось&quot;, &quot;Поделитесь первым наблюдением.&quot;);\n      data.comments.forEach(function (comment, i) { renderComment(commentsHost, comment, data.commenters[i]); });\n      pagination(discussion, data.comments.length, offset, function (next) { return &quot;#/posts/&quot; + id + &quot;?comments=&quot; + next; });\n      if (user) {\n        var node = form(discussion), body = field(node, &quot;body&quot;, &quot;Ваш комментарий&quot;, &quot;textarea&quot;, &quot;&quot;, &quot;До 2000 символов. Комментарий будет опубликован от вашего имени.&quot;); body.required = true; body.maxLength = 2000;\n        submit(node, &quot;Отправить&quot;);\n        bindForm(node, function () {\n          return api.request(&quot;/comments&quot;, { auth: true, method: &quot;POST&quot;, body: { post_id: id, body: body.value } }).then(function (comment) {\n            body.value = &quot;&quot;;\n            var empty = commentsHost.querySelector(&quot;.empty&quot;); if (empty) empty.remove();\n            renderComment(commentsHost, comment, user); toast(&quot;Комментарий отправлен&quot;);\n          });\n        });\n      } else discussion.appendChild(link(&quot;Войти, чтобы оставить комментарий&quot;, &quot;#/login&quot;, &quot;button secondary&quot;));\n      var side = aside(layout, null, data.author); subscriptionControl(side, data.author, currentVersion);\n    });\n  }\n\n  function renderComment(host, comment, author) {\n    var row = element(&quot;article&quot;, &quot;comment&quot;);\n    var meta = element(&quot;div&quot;, &quot;post-meta&quot;); meta.appendChild(link(author.display_name, &quot;#/users/&quot; + author.id)); meta.appendChild(element(&quot;span&quot;, &quot;&quot;, &quot;· &quot; + date(comment.created_at))); row.appendChild(meta);\n    row.appendChild(element(&quot;p&quot;, &quot;comment-body&quot;, comment.body));\n    if (user &amp;&amp; (user.role === &quot;moderator&quot; || user.role === &quot;admin&quot;)) {\n      var hide = button(&quot;Скрыть комментарий&quot;, &quot;text-button danger&quot;); row.appendChild(hide);\n      var feedback = element(&quot;p&quot;, &quot;form-error&quot;); feedback.setAttribute(&quot;role&quot;, &quot;alert&quot;); row.appendChild(feedback);\n      hide.onclick = function () {\n        confirmAction(&quot;Скрыть комментарий?&quot;, &quot;Текст сохранится на сервере и исчезнет из обсуждения.&quot;, &quot;Скрыть&quot;).then(function (confirmed) {\n          if (!confirmed) return;\n          hide.disabled = true;\n          return api.request(&quot;/comments/&quot; + comment.id + &quot;/hide&quot;, { auth: true, method: &quot;POST&quot; }).then(function () { row.remove(); toast(&quot;Комментарий скрыт&quot;); });\n        }).catch(function (err) { feedback.textContent = err.message; hide.disabled = false; });\n      };\n    }\n    host.appendChild(row);\n  }\n\n  function reactionControls(host, id, currentVersion) {\n    if (!user) { var a = element(&quot;div&quot;, &quot;actions&quot;); a.appendChild(link(&quot;Войти и поставить реакцию&quot;, &quot;#/login&quot;, &quot;button secondary&quot;)); host.appendChild(a); return; }\n    var controls = element(&quot;div&quot;, &quot;actions&quot;), feedback = element(&quot;p&quot;, &quot;form-error&quot;); feedback.setAttribute(&quot;role&quot;, &quot;alert&quot;); host.appendChild(controls); host.appendChild(feedback);\n    var kind = null, buttons = [];\n    function update() { buttons.forEach(function (b) { b.disabled = false; b.setAttribute(&quot;aria-pressed&quot;, String(kind === b.value)); }); }\n    [[&quot;like&quot;, &quot;Нравится&quot;], [&quot;dislike&quot;, &quot;Не нравится&quot;]].forEach(function (item) {\n      var b = button(item[1], &quot;button secondary&quot;); b.value = item[0]; b.disabled = true; buttons.push(b); controls.appendChild(b);\n      b.onclick = function () {\n        buttons.forEach(function (btn) { btn.disabled = true; }); feedback.textContent = &quot;&quot;;\n        var remove = kind === b.value;\n        var options = { auth: true, method: remove ? &quot;DELETE&quot; : &quot;PUT&quot; };\n        if (!remove) options.body = { kind: b.value };\n        api.request(&quot;/reactions/&quot; + id, options).then(function (result) { kind = result ? result.kind : null; update(); }).catch(function (err) { feedback.textContent = err.message; update(); });\n      };\n    });\n    api.request(&quot;/reactions/&quot; + id, { auth: true }).catch(function (err) { if (err.status === 404) return null; throw err; }).then(function (reaction) {\n      if (version === currentVersion) { kind = reaction ? reaction.kind : null; update(); }\n    }).catch(function (err) { if (version === currentVersion) feedback.textContent = err.message; });\n  }\n\n  function viewEditor(id) {\n    var currentVersion = version;\n    return Promise.all([id ? api.findOwnPost(id) : Promise.resolve({ id: null, title: &quot;&quot;, body: &quot;&quot;, category_ids: [], status: &quot;draft&quot; }), categories()]).then(function (data) {\n      if (version !== currentVersion) return;\n      main.replaceChildren();\n      var post = data[0], cats = data[1], hidden = post.status === &quot;hidden&quot;;\n      intro(&quot;МАСТЕРСКАЯ АВТОРА&quot;, hidden ? &quot;Скрытая статья&quot; : post.id ? &quot;Продолжим мысль&quot; : &quot;Новый текст&quot;, hidden ? &quot;Текст сохранён. Изменять и повторно публиковать скрытую статью нельзя.&quot; : &quot;Сохраните черновик. К публикации можно вернуться позже.&quot;);\n      var layout = element(&quot;div&quot;, &quot;split&quot;), left = element(&quot;section&quot;); layout.appendChild(left); main.appendChild(layout);\n      if (hidden) {\n        left.appendChild(element(&quot;h2&quot;, &quot;&quot;, post.title)); left.appendChild(element(&quot;div&quot;, &quot;article-body section-gap&quot;, post.body)); left.appendChild(link(&quot;К моим статьям&quot;, &quot;#/mine&quot;, &quot;button secondary section-gap&quot;)); aside(layout, null, null); return;\n      }\n      var node = form(left), title = field(node, &quot;title&quot;, &quot;Заголовок&quot;, &quot;text&quot;, post.title); title.required = true; title.maxLength = 200;\n      var body = field(node, &quot;body&quot;, &quot;Текст статьи&quot;, &quot;textarea&quot;, post.body, &quot;Обычный текст с абзацами. HTML и Markdown не исполняются.&quot;); body.classList.add(&quot;article-input&quot;);\n      var group = element(&quot;fieldset&quot;, &quot;field&quot;), legend = element(&quot;legend&quot;, &quot;&quot;, &quot;Категории&quot;); group.appendChild(legend);\n      var checks = element(&quot;div&quot;, &quot;checkboxes&quot;); group.appendChild(checks);\n      cats.forEach(function (cat) {\n        var label = element(&quot;label&quot;, &quot;check&quot;), input = element(&quot;input&quot;); input.type = &quot;checkbox&quot;; input.name = &quot;category_ids&quot;; input.value = String(cat.id); input.checked = post.category_ids.indexOf(cat.id) &gt;= 0;\n        label.appendChild(input); label.appendChild(document.createTextNode(cat.name)); checks.appendChild(label);\n      });\n      if (!cats.length) group.appendChild(element(&quot;p&quot;, &quot;field-help&quot;, &quot;Категорий пока нет. Администратор должен создать хотя бы одну для публикации.&quot;));\n      var categoryError = element(&quot;p&quot;, &quot;field-error&quot;); categoryError.id = &quot;categories-error&quot;; group.setAttribute(&quot;aria-describedby&quot;, categoryError.id); group.appendChild(categoryError); node._errors.category_ids = categoryError; node.appendChild(group);\n      var state = element(&quot;p&quot;, &quot;field-help&quot;, statuses[post.status]); state.setAttribute(&quot;role&quot;, &quot;status&quot;); node.appendChild(state);\n      var actions = element(&quot;div&quot;, &quot;actions&quot;); node.appendChild(actions); submit(actions, post.status === &quot;published&quot; ? &quot;Сохранить изменения&quot; : &quot;Сохранить черновик&quot;, &quot;save&quot;);\n      var publish = post.status === &quot;draft&quot; ? submit(actions, &quot;Опубликовать&quot;, &quot;publish&quot;, true) : null;\n      var snapshot = JSON.stringify(values());\n      function values() {\n        return { title: title.value, body: body.value, category_ids: Array.prototype.slice.call(checks.querySelectorAll(&quot;input:checked&quot;)).map(function (input) { return Number(input.value); }).sort(function (a, b) { return a - b; }) };\n      }\n      function changed() { dirty = version === currentVersion &amp;&amp; JSON.stringify(values()) !== snapshot; }\n      node.addEventListener(&quot;input&quot;, changed); node.addEventListener(&quot;change&quot;, changed);\n      bindForm(node, function (submitter) {\n        var shouldPublish = submitter &amp;&amp; submitter.value === &quot;publish&quot;, payload = values();\n        if ((shouldPublish || post.status === &quot;published&quot;) &amp;&amp; (!payload.body.trim() || !payload.category_ids.length)) {\n          var invalid = api.error(422, &quot;Для публикации нужны текст и хотя бы одна категория.&quot;);\n          if (!payload.body.trim()) invalid.fields.body = &quot;Добавьте непустой текст.&quot;;\n          if (!payload.category_ids.length) invalid.fields.category_ids = &quot;Выберите хотя бы одну категорию.&quot;;\n          throw invalid;\n        }\n        return api.request(post.id ? &quot;/posts/&quot; + post.id : &quot;/posts&quot;, { auth: true, method: post.id ? &quot;PATCH&quot; : &quot;POST&quot;, body: payload }).then(function (saved) {\n          post = saved;\n          if (version === currentVersion) {\n            snapshot = JSON.stringify(values()); dirty = false; state.textContent = statuses[saved.status] + &quot; · изменения сохранены&quot;;\n            activeHash = &quot;#/editor/&quot; + saved.id; window.history.replaceState(null, &quot;&quot;, activeHash);\n          }\n          if (shouldPublish) return api.request(&quot;/posts/&quot; + saved.id + &quot;/publish&quot;, { auth: true, method: &quot;POST&quot; });\n          return saved;\n        }).then(function (saved) {\n          post = saved;\n          if (version === currentVersion) {\n            state.textContent = statuses[saved.status] + &quot; · изменения сохранены&quot;;\n            if (publish &amp;&amp; saved.status === &quot;published&quot;) { publish.remove(); publish = null; actions.firstChild.textContent = &quot;Сохранить изменения&quot;; }\n            toast(shouldPublish ? &quot;Статья опубликована&quot; : &quot;Изменения сохранены&quot;);\n          }\n        });\n      });\n      var side = element(&quot;aside&quot;, &quot;sidebar&quot;), note = element(&quot;div&quot;, &quot;context&quot;); note.appendChild(element(&quot;h3&quot;, &quot;&quot;, post.status === &quot;published&quot; ? &quot;Опубликовано&quot; : &quot;Черновик&quot;)); note.appendChild(element(&quot;p&quot;, &quot;&quot;, &quot;Публикация требует непустого текста и хотя бы одной категории. При ошибке текст останется в форме.&quot;)); side.appendChild(note); layout.appendChild(side);\n    });\n  }\n\n  function viewCategories(params) {\n    var currentVersion = version, offset = numberParam(params, &quot;offset&quot;, 0), edit = numberParam(params, &quot;edit&quot;, 0);\n    return Promise.all([api.request(&quot;/categories?offset=&quot; + offset + &quot;&amp;limit=20&quot;), edit ? api.request(&quot;/categories/&quot; + edit) : Promise.resolve(null)]).then(function (data) {\n      if (version !== currentVersion) return;\n      main.replaceChildren(); intro(&quot;АДМИНИСТРИРОВАНИЕ&quot;, &quot;Категории&quot;, &quot;Создавайте темы и поддерживайте понятные названия.&quot;);\n      var layout = element(&quot;div&quot;, &quot;split&quot;), list = element(&quot;section&quot;), right = element(&quot;section&quot;); layout.appendChild(list); layout.appendChild(right); main.appendChild(layout);\n      if (!data[0].length) message(list, &quot;Категорий пока нет&quot;, &quot;Создайте первую категорию через форму.&quot;);\n      data[0].forEach(function (category) { var row = element(&quot;div&quot;, &quot;category-row&quot;); row.appendChild(element(&quot;h2&quot;, &quot;&quot;, category.name)); row.appendChild(element(&quot;p&quot;, &quot;field-help&quot;, category.slug)); row.appendChild(link(&quot;Изменить&quot;, &quot;#/admin/categories?edit=&quot; + category.id + &quot;&amp;offset=&quot; + offset, &quot;text-button&quot;)); list.appendChild(row); });\n      pagination(list, data[0].length, offset, function (next) { return &quot;#/admin/categories?offset=&quot; + next; });\n      right.appendChild(element(&quot;h2&quot;, &quot;&quot;, edit ? &quot;Изменить категорию&quot; : &quot;Новая категория&quot;));\n      var node = form(right); node.classList.add(&quot;section-gap&quot;);\n      var name = field(node, &quot;name&quot;, &quot;Название&quot;, &quot;text&quot;, edit ? data[1].name : &quot;&quot;); name.required = true; name.maxLength = 80;\n      var slug = field(node, &quot;slug&quot;, &quot;Slug&quot;, &quot;text&quot;, edit ? data[1].slug : &quot;&quot;, &quot;Строчные латинские буквы, цифры и дефисы между словами.&quot;); slug.required = true; slug.maxLength = 80; slug.pattern = &quot;[a-z0-9]+(-[a-z0-9]+)*&quot;;\n      submit(node, edit ? &quot;Сохранить категорию&quot; : &quot;Создать категорию&quot;);\n      if (edit) node.appendChild(link(&quot;Отмена&quot;, &quot;#/admin/categories?offset=&quot; + offset));\n      bindForm(node, function () {\n        return api.request(edit ? &quot;/categories/&quot; + edit : &quot;/categories&quot;, { auth: true, method: edit ? &quot;PATCH&quot; : &quot;POST&quot;, body: { name: name.value, slug: slug.value } }).then(function () { categoryRequest = null; toast(edit ? &quot;Категория изменена&quot; : &quot;Категория создана&quot;); navigate(&quot;#/admin/categories?offset=&quot; + offset); });\n      });\n    });\n  }\n\n  function viewRoles() {\n    main.replaceChildren(); intro(&quot;АДМИНИСТРИРОВАНИЕ&quot;, &quot;Роли пользователей&quot;, &quot;Найдите профиль по ID и проверьте аккаунт перед изменением.&quot;);\n    var search = form(main, true), id = field(search, &quot;user_id&quot;, &quot;ID пользователя&quot;, &quot;text&quot;, &quot;&quot;); id.required = true; id.pattern = &quot;[1-9][0-9]*&quot;; id.inputMode = &quot;numeric&quot;;\n    submit(search, &quot;Найти профиль&quot;, &quot;search&quot;, true);\n    var result = element(&quot;section&quot;, &quot;section-gap&quot;); main.appendChild(result);\n    bindForm(search, function () {\n      var accountId = validId(id.value);\n      return api.request(&quot;/users/&quot; + accountId + &quot;/profile&quot;).then(function (account) {\n        result.replaceChildren(); result.appendChild(element(&quot;h2&quot;, &quot;&quot;, account.display_name + &quot; · ID &quot; + account.id));\n        var node = form(result, true); node.classList.add(&quot;section-gap&quot;);\n        var role = field(node, &quot;role&quot;, &quot;Роль&quot;, &quot;select&quot;);\n        Object.keys(roles).forEach(function (value) { var option = element(&quot;option&quot;, &quot;&quot;, roles[value]); option.value = value; role.appendChild(option); }); role.value = account.role;\n        submit(node, &quot;Изменить роль&quot;);\n        bindForm(node, function () {\n          var nextRole = role.value;\n          var ready = account.role === &quot;blogger&quot; &amp;&amp; nextRole !== &quot;blogger&quot; ? confirmAction(&quot;Изменить роль?&quot;, &quot;При снятии роли блогера все подписки на этого автора будут удалены.&quot;, &quot;Изменить роль&quot;) : Promise.resolve(true);\n          return ready.then(function (confirmed) {\n            if (!confirmed) return;\n            return api.request(&quot;/users/&quot; + account.id + &quot;/role&quot;, { auth: true, method: &quot;PATCH&quot;, body: { role: nextRole } }).then(function (updated) {\n              account = updated; delete profiles[updated.id]; toast(&quot;Роль изменена&quot;);\n              return api.request(&quot;/users/me&quot;, { auth: true }).then(function (me) { user = me; renderNav(); if (user.role !== &quot;admin&quot;) navigate(&quot;#/profile&quot;); });\n            });\n          });\n        });\n      });\n    });\n  }\n\n  function validId(value) {\n    if (!/^[1-9][0-9]*$/.test(String(value)) || Number(value) &gt; 9007199254740991) throw api.error(404, &quot;Некорректный идентификатор.&quot;);\n    return Number(value);\n  }\n\n  function numberParam(params, name, fallback) {\n    var value = params.get(name);\n    if (value === null || value === &quot;&quot;) return fallback;\n    if (!/^(0|[1-9][0-9]*)$/.test(value) || Number(value) &gt; 9007199254740991) throw api.error(404, &quot;Некорректные параметры страницы.&quot;);\n    return Number(value);\n  }\n\n  function navigate(hash) {\n    if (dirty) {\n      return confirmAction(&quot;Уйти из редактора?&quot;, &quot;Несохранённые изменения будут потеряны. Можно остаться и сохранить текст.&quot;, &quot;Уйти&quot;).then(function (confirmed) {\n        if (confirmed) { dirty = false; navigate(hash); }\n      });\n    }\n    if (window.location.hash === hash) route();\n    else window.location.hash = hash;\n  }\n\n  function route() {\n    var hash = window.location.hash || &quot;#/&quot;;\n    if (hash === &quot;#main&quot;) { window.history.replaceState(null, &quot;&quot;, activeHash); main.focus(); return; }\n    if (dirty &amp;&amp; hash !== activeHash) {\n      var target = hash; window.history.replaceState(null, &quot;&quot;, activeHash); navigate(target); return;\n    }\n    dirty = false; activeHash = hash;\n    version += 1;\n    var currentVersion = version, path = hash.split(&quot;?&quot;)[0], params = new URLSearchParams(hash.split(&quot;?&quot;)[1] || &quot;&quot;);\n    nav.classList.remove(&quot;open&quot;); menu.setAttribute(&quot;aria-expanded&quot;, &quot;false&quot;); renderNav(); loading();\n    var protectedPage = [&quot;#/feed&quot;, &quot;#/subscriptions&quot;, &quot;#/profile&quot;, &quot;#/mine&quot;, &quot;#/editor&quot;, &quot;#/admin/categories&quot;, &quot;#/admin/roles&quot;].indexOf(path) &gt;= 0 || /^#\\/editor\\//.test(path);\n    var ready = protectedPage ? api.request(&quot;/users/me&quot;, { auth: true }).then(function (me) { user = me; renderNav(); }) : Promise.resolve();\n    ready.then(function () {\n      if (version !== currentVersion) return;\n      var match;\n      if ((path === &quot;#/mine&quot; || /^#\\/editor(?:\\/|$)/.test(path)) &amp;&amp; user.role !== &quot;blogger&quot;) throw api.error(403, &quot;Недостаточно прав.&quot;);\n      if (/^#\\/admin\\//.test(path) &amp;&amp; (!user || user.role !== &quot;admin&quot;)) throw api.error(403, &quot;Недостаточно прав.&quot;);\n      if (path === &quot;#/&quot;) return viewList(&quot;catalog&quot;, params);\n      if (path === &quot;#/feed&quot;) return viewList(&quot;feed&quot;, params);\n      if (path === &quot;#/mine&quot;) return viewList(&quot;mine&quot;, params);\n      if (path === &quot;#/login&quot; || path === &quot;#/register&quot;) return viewAuth(path === &quot;#/register&quot;);\n      if (path === &quot;#/profile&quot;) return viewProfile();\n      if (path === &quot;#/subscriptions&quot;) return viewSubscriptions(params);\n      if (path === &quot;#/editor&quot;) return viewEditor(null);\n      if ((match = /^#\\/editor\\/([0-9]+)$/.exec(path))) return viewEditor(validId(match[1]));\n      if ((match = /^#\\/posts\\/([0-9]+)$/.exec(path))) return viewArticle(validId(match[1]), params);\n      if ((match = /^#\\/users\\/([0-9]+)$/.exec(path))) return viewList(&quot;author&quot;, params, validId(match[1]));\n      if (path === &quot;#/admin/categories&quot;) return viewCategories(params);\n      if (path === &quot;#/admin/roles&quot;) return viewRoles();\n      throw api.error(404, &quot;Такого экрана нет.&quot;);\n    }).then(function () {\n      if (version === currentVersion) { main.setAttribute(&quot;aria-busy&quot;, &quot;false&quot;); main.focus({ preventScroll: true }); window.scrollTo(0, 0); }\n    }).catch(function (err) { if (version === currentVersion) showError(err, err.status === 0 || err.status &gt;= 500); });\n  }\n\n  menu.addEventListener(&quot;click&quot;, function () { var open = nav.classList.toggle(&quot;open&quot;); menu.setAttribute(&quot;aria-expanded&quot;, String(open)); });\n  document.addEventListener(&quot;click&quot;, function (event) {\n    var a = event.target.closest(&quot;a&quot;);\n    if (!a || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || a.target === &quot;_blank&quot;) return;\n    var href = a.getAttribute(&quot;href&quot;);\n    if (href &amp;&amp; href.indexOf(&quot;#/&quot;) === 0) { event.preventDefault(); navigate(href); }\n  });\n  window.addEventListener(&quot;hashchange&quot;, route);\n  window.addEventListener(&quot;beforeunload&quot;, function (event) { if (dirty) { event.preventDefault(); event.returnValue = &quot;&quot;; } });\n  api.restore().then(function (account) { user = account; route(); }).catch(function (err) {\n    user = null; route(); toast(err.status === 401 ? &quot;Сессия завершена. Войдите снова.&quot; : err.message);\n  });\n}());\n</code></pre></details>"
+      },
+      {
+        type: "note",
+        tone: "tip",
+        html: "<p>Сохранение и публикация — две операции API. После успешного создания новый ID записывается в адрес редактора через <code>history.replaceState</code>. Ошибка следующего запроса не возвращает редактор в состояние «новая статья»: повторное сохранение выполняет PATCH существующего черновика.</p>"
+      },
+      {
+        type: "quiz",
+        id: "q3",
+        question: "POST /posts создал черновик с ID 42, но последующий запрос publish завершился ошибкой. Как должен вести себя редактор?",
+        options: [
+          "Очистить текст и снова отправить POST /posts при следующей попытке.",
+          "Показать ошибку, оставить текст и ID 42; последующее сохранение обновляет существующий черновик.",
+          "Показать published локально: первый запрос уже сохранил материал.",
+          "Удалить черновик 42, чтобы спрятать частичный результат."
+        ],
+        correct: [
+          1
+        ],
+        multiple: false,
+        explanation: "Успешное создание уже изменило серверные данные. Редактор сохраняет полученный ID и текст, отдельно сообщает об отказе публикации и продолжает работу с тем же черновиком. Иначе повторный POST создаст дубликат, а локальный published будет противоречить серверу."
+      },
+      {
+        type: "heading",
+        text: "Шаг 10. Проверьте приложение и сравните с макетами"
+      },
+      {
+        type: "text",
+        html: "<p><strong>До шага:</strong> все файлы фронтенда созданы. <strong>Действие:</strong> добавьте проверки, выполните их и пройдите ручную приёмку на отдельной базе. <strong>Файлы:</strong> <code>tests/test_frontend.py</code>, <code>tests/frontend-api.test.js</code> и <code>docs/frontend.md</code>. <strong>Результат:</strong> подтверждены выдача файлов, сохранность API, ошибки и сценарии ролей. <strong>Проверка:</strong> команды завершаются успешно, а найденные визуальные дефекты исправлены и в Penpot, и в коде.</p>"
+      },
+      {
+        type: "text",
+        html: "<p><strong>Файл <code>tests/test_frontend.py</code>.</strong> Полное содержимое после этого шага.</p>"
+      },
+      {
+        type: "code",
+        lang: "python",
+        copyable: true,
+        text: "from httpx import AsyncClient\n\n\nasync def test_frontend_assets_and_api_remain_available(client: AsyncClient) -> None:\n    page = await client.get(\"/\")\n    assert page.status_code == 200\n    assert page.headers[\"content-type\"].startswith(\"text/html\")\n    assert '<html lang=\"ru\">' in page.text\n    assert \"/static/api.js\" in page.text\n    assert \"confirmation-title\" in page.text\n\n    for path in (\"styles.css\", \"api.js\", \"app.js\", \"fonts/GolosText.ttf\"):\n        response = await client.get(f\"/static/{path}\")\n        assert response.status_code == 200, path\n        assert response.content, path\n\n    assert (await client.get(\"/health\")).json() == {\"status\": \"ok\"}\n    assert (await client.get(\"/docs\")).status_code == 200\n    assert (await client.get(\"/users/me\")).status_code == 401\n    missing = await client.get(\"/posts/999999\")\n    assert missing.status_code == 404\n    assert missing.headers[\"content-type\"] == \"application/json\"\n    assert (await client.get(\"/static/.env\")).status_code == 404\n    assert (await client.get(\"/static/../config.py\")).status_code == 404\n"
+      },
+      {
+        type: "text",
+        html: "<p>Следующая проверка использует встроенные модули Node.js и изолированный контекст. Она не обращается к настоящему серверу и не хранит реальные токены. Node.js нужен только для проверки JavaScript; приложение запускается обычным Uvicorn.</p>"
+      },
+      {
+        type: "text",
+        html: "<p><strong>Файл <code>tests/frontend-api.test.js</code>.</strong> Полное содержимое после этого шага.</p>"
+      },
+      {
+        type: "code",
+        lang: "javascript",
+        copyable: true,
+        text: "var test = require(\"node:test\");\nvar assert = require(\"node:assert/strict\");\nvar fs = require(\"node:fs\");\nvar path = require(\"node:path\");\nvar vm = require(\"node:vm\");\nvar source = fs.readFileSync(path.join(__dirname, \"../app/frontend/api.js\"), \"utf8\");\nvar key = \"bukvitsa:refresh-token\";\n\nfunction response(status, value) {\n  return { status: status, ok: status >= 200 && status < 300, text: function () { return Promise.resolve(JSON.stringify(value)); } };\n}\n\nfunction environment(handler, values) {\n  values = values || {};\n  var window = {\n    sessionStorage: {\n      getItem: function (name) { return values[name] || null; },\n      setItem: function (name, value) { values[name] = value; },\n      removeItem: function (name) { delete values[name]; }\n    },\n    fetch: function (url, options) { return Promise.resolve().then(function () { return handler(url, options); }); }\n  };\n  vm.runInNewContext(source, { window: window, Promise: Promise, Error: Error });\n  return { api: window.Bukvitsa.api, values: values };\n}\n\nfunction loginResponse(url) {\n  if (url === \"/users/login\") return response(200, { access_token: \"old-access\", refresh_token: \"old-refresh\" });\n  if (url === \"/users/me\") return response(200, { id: 7, role: \"blogger\" });\n  return null;\n}\n\ntest(\"login keeps only the refresh token in session storage and handles 204\", async function () {\n  var env = environment(function (url, options) {\n    var login = loginResponse(url); if (login) return login;\n    assert.equal(options.headers.Authorization, \"Bearer old-access\");\n    assert.equal(options.method, \"DELETE\");\n    return { status: 204, ok: true, text: function () { throw new Error(\"204 must not be parsed\"); } };\n  });\n  await env.api.login(\"reader@example.com\", \"example\");\n  assert.equal(env.values[key], \"old-refresh\");\n  assert.deepEqual(Object.keys(env.values), [key]);\n  assert.equal(await env.api.request(\"/subscriptions/7\", { auth: true, method: \"DELETE\" }), null);\n});\n\ntest(\"concurrent expired requests share one refresh and retry with the new token\", async function () {\n  var refreshes = 0;\n  var env = environment(function (url, options) {\n    var login = loginResponse(url); if (login) return login;\n    if (url === \"/users/refresh\") { refreshes += 1; return response(200, { access_token: \"new-access\", refresh_token: \"new-refresh\" }); }\n    return response(options.headers.Authorization === \"Bearer new-access\" ? 200 : 401, { detail: \"Invalid credentials\" });\n  });\n  await env.api.login(\"reader@example.com\", \"example\");\n  await Promise.all([env.api.request(\"/private-a\", { auth: true }), env.api.request(\"/private-b\", { auth: true })]);\n  assert.equal(refreshes, 1);\n  assert.equal(env.values[key], \"new-refresh\");\n});\n\ntest(\"a failed refresh clears the session and does not loop\", async function () {\n  var refreshes = 0;\n  var env = environment(function (url) {\n    var login = loginResponse(url); if (login) return login;\n    if (url === \"/users/refresh\") refreshes += 1;\n    return response(401, { detail: \"Invalid credentials\" });\n  });\n  await env.api.login(\"reader@example.com\", \"example\");\n  await assert.rejects(env.api.request(\"/private\", { auth: true }), function (err) { return err.status === 401; });\n  assert.equal(refreshes, 1);\n  assert.equal(env.values[key], undefined);\n});\n\ntest(\"a network failure during refresh preserves the token for retry\", async function () {\n  var values = {}; values[key] = \"saved-refresh\";\n  var env = environment(function () { return Promise.reject(new Error(\"offline\")); }, values);\n  await assert.rejects(env.api.restore(), function (err) { return err.status === 0 && err.cause.message === \"offline\"; });\n  assert.equal(values[key], \"saved-refresh\");\n});\n\ntest(\"validation errors retain field names and their HTTP status\", async function () {\n  var env = environment(function () { return response(422, { detail: [{ loc: [\"body\", \"category_ids\", 0], msg: \"Input should be greater than 0\" }] }); });\n  await assert.rejects(env.api.request(\"/posts\", { method: \"POST\", body: {} }), function (err) { return err.status === 422 && err.fields.category_ids === \"Выберите существующие категории с положительными ID.\"; });\n});\n\ntest(\"own drafts are found after the first page without requesting the public detail route\", async function () {\n  var calls = [];\n  var env = environment(function (url) {\n    var login = loginResponse(url); if (login) return login;\n    calls.push(url);\n    if (url.indexOf(\"offset=0&\") >= 0) return response(200, Array.from({ length: 20 }, function (_, i) { return { id: i + 1 }; }));\n    return response(200, [{ id: 31, status: \"draft\" }]);\n  });\n  await env.api.login(\"reader@example.com\", \"example\");\n  assert.equal((await env.api.findOwnPost(31)).status, \"draft\");\n  assert.deepEqual(calls, [\"/posts/mine?offset=0&limit=20\", \"/posts/mine?offset=20&limit=20\"]);\n  await assert.rejects(env.api.findOwnPost(99), function (err) { return err.status === 404; });\n});\n\ntest(\"logout while refresh is pending cannot restore the session\", async function () {\n  var release, values = {}; values[key] = \"saved-refresh\";\n  var env = environment(function () { return new Promise(function (resolve) { release = resolve; }); }, values);\n  var pending = env.api.restore();\n  await new Promise(function (resolve) { setImmediate(resolve); });\n  env.api.logout();\n  release(response(200, { access_token: \"late-access\", refresh_token: \"late-refresh\" }));\n  await assert.rejects(pending, function (err) { return err.status === 401; });\n  assert.equal(values[key], undefined);\n});\n\ntest(\"a second 401 after refresh ends the session after one retry\", async function () {\n  var refreshes = 0, attempts = 0;\n  var env = environment(function (url) {\n    var login = loginResponse(url); if (login) return login;\n    if (url === \"/users/refresh\") { refreshes += 1; return response(200, { access_token: \"new-access\", refresh_token: \"new-refresh\" }); }\n    attempts += 1;\n    return response(401, { detail: \"Invalid credentials\" });\n  });\n  await env.api.login(\"reader@example.com\", \"example\");\n  await assert.rejects(env.api.request(\"/private\", { auth: true }), function (err) { return err.status === 401; });\n  assert.equal(refreshes, 1); assert.equal(attempts, 2); assert.equal(env.values[key], undefined);\n});\n"
+      },
+      {
+        type: "code",
+        lang: "bash",
+        copyable: true,
+        text: "uv run ruff check .\nuv run python -m tests.check_api_schemas\nuv run python -m tests.check_api_routes\nuv run pytest\nnode tests/frontend-api.test.js\nuv run python -m compileall -q app"
+      },
+      {
+        type: "list",
+        ordered: true,
+        items: [
+          "Гость: откройте каталог, фильтр категории, статью и публичный профиль. Проверьте переход к входу перед комментарием и отсутствие закрытых действий.",
+          "Регистрация и читатель: создайте аккаунт, измените публичное имя, подпишитесь на автора, проверьте ленту, отправьте комментарий и измените реакцию like → dislike → отсутствие реакции.",
+          "Блогер: создайте черновик, сохраните пустой текст без публикации, добавьте текст и категорию, опубликуйте, измените опубликованную статью. Откройте редактор по прямой ссылке и обновите страницу.",
+          "Проверьте ошибки публикации, заполненность формы после отказа и диалог ухода с несохранённым текстом. Скрытая собственная статья должна открываться только для чтения.",
+          "Модератор: скройте тестовый комментарий и тестовую статью через подтверждение. Убедитесь, что они исчезли из публичного доступа.",
+          "Администратор: создайте и измените категорию, проверьте повтор slug, найдите профиль по ID и измените роль. Снятие роли блогера сопровождается предупреждением об удалении подписок.",
+          "Читатель: попробуйте вручную открыть административный маршрут. Интерфейс показывает отказ; прямой запрос к защищённой операции также проверяется API.",
+          "Сравните Penpot и браузер на 1440 и 390 px, около 768 px, на 1024 px и на узком экране 320 px. Длинные слова, формы и меню не должны создавать горизонтальное переполнение.",
+          "Пройдите интерфейс клавишей Tab, проверьте подписи, фокус, сообщения ошибок и сокращение анимаций. Введите в комментарий строку <b>пример</b>: она должна остаться обычным текстом.",
+          "Зафиксируйте в docs/frontend.md проверенные сценарии и приложите снимки. Примерные записи и роли создавайте в тестовой базе; обычную рабочую базу не подменяйте демонстрационной."
+        ]
+      },
+      {
+        type: "heading",
+        text: "Частые ошибки и способы их найти"
+      },
+      {
+        type: "table",
+        caption: "От симптома к проверке",
+        head: [
+          "Симптом",
+          "Что проверить"
+        ],
+        rows: [
+          [
+            "Все экраны выглядят одинаково на телефоне",
+            "Media query, min-width дочерних элементов, ширину полей и длинные слова. Не переносите desktop-координаты в абсолютные позиции браузера."
+          ],
+          [
+            "В Penpot текст пересекает следующий блок",
+            "Реальную гарнитуру, ширину текстового слоя, переносы и высоту контейнера после изменения текста."
+          ],
+          [
+            "На экране остаётся «Загружаем…»",
+            "Созданы ли api.js и app.js, их порядок в HTML, статусы /static/* и ошибки в консоли браузера."
+          ],
+          [
+            "После обновления редактор теряет черновик",
+            "Получение через /posts/mine и ID в hash. Публичный маршрут не отдаёт draft."
+          ],
+          [
+            "Удаление подписки приводит к ошибке JSON",
+            "Ответ DELETE — 204 без тела; разбирать его как JSON не нужно."
+          ],
+          [
+            "После неудачной публикации возникают дубликаты",
+            "Сохраняется ли ID успешного POST перед вызовом publish; следующая попытка должна использовать PATCH."
+          ],
+          [
+            "Кнопка видна неподходящей роли",
+            "Ответ /users/me и условие интерфейса. Право на действие всё равно должен проверять сервер."
+          ],
+          [
+            "Ошибка очищает введённый текст",
+            "Не пересоздавайте всю форму при отказе запроса. Обновляйте сообщение и состояние отправки внутри неё."
+          ]
+        ]
+      },
+      {
+        type: "heading",
+        text: "Что сдать после четвёртого урока"
+      },
+      {
+        type: "list",
+        ordered: false,
+        items: [
+          "Ссылку на редактируемый файл Penpot: общая система оформления, компоненты, 13 desktop- и 13 mobile-экранов, состояния ошибок и подтверждений.",
+          "app/frontend/index.html, styles.css, api.js, app.js, локальный Golos Text и OFL.txt; подключение страницы и статики в app/main.py.",
+          "Проверки выдачи файлов и API-клиента, успешно пройденные существующие тесты проекта.",
+          "docs/frontend.md: соответствие экранов и API, правила сессии, найденные и исправленные дефекты, результаты ручной проверки и снимки.",
+          "Для собственной темы — адаптированную карту экранов и работающие сценарии её ролей и сущностей."
+        ]
+      },
+      {
+        type: "heading",
+        text: "Чек-лист готовности"
+      },
+      {
+        type: "list",
+        ordered: false,
+        items: [
+          "Все основные экраны имеют варианты 1440 и 390 px; слои, текст и компоненты редактируются.",
+          "Макет отражает доступные данные API; у каждого действия есть понятный результат и состояние отказа.",
+          "После обновления страницы маршрут и допустимая сессия восстанавливаются; refresh не зацикливается.",
+          "Ошибки не очищают форму, опубликованное состояние подтверждается сервером, скрытый материал недоступен для редактирования.",
+          "Текст пользователя выводится безопасно; роли и владельца проверяет API.",
+          "Проверены desktop/mobile, длинные строки, клавиатура, пустые списки, ошибки и подтверждения; проверки проходят."
+        ]
+      },
+      {
+        type: "heading",
+        text: "Документация для проверки решений"
+      },
+      {
+        type: "text",
+        html: "<p><a href=\"https://help.penpot.app/user-guide/designing/flexible-layouts/\" target=\"_blank\" rel=\"noopener noreferrer\">Penpot: Flexible Layouts</a>; <a href=\"https://fastapi.tiangolo.com/tutorial/static-files/\" target=\"_blank\" rel=\"noopener noreferrer\">FastAPI: Static Files</a>; <a href=\"https://fastapi.tiangolo.com/advanced/custom-response/\" target=\"_blank\" rel=\"noopener noreferrer\">FastAPI: FileResponse</a>; <a href=\"https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch\" target=\"_blank\" rel=\"noopener noreferrer\">MDN: Fetch</a>; <a href=\"https://developer.mozilla.org/en-US/docs/Web/API/Node/textContent\" target=\"_blank\" rel=\"noopener noreferrer\">MDN: textContent</a>; <a href=\"https://developer.mozilla.org/en-US/docs/Web/API/Window/sessionStorage\" target=\"_blank\" rel=\"noopener noreferrer\">MDN: sessionStorage</a>; <a href=\"https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@media/prefers-reduced-motion\" target=\"_blank\" rel=\"noopener noreferrer\">MDN: prefers-reduced-motion</a>.</p>"
+      },
+      {
+        type: "heading",
+        text: "Итоги"
+      },
+      {
+        type: "text",
+        html: "<p>Вы связали требования и API с экранами, создали редактируемую систему оформления и перенесли её в работающий интерфейс. Теперь сценарий можно пройти целиком: пользователь выбирает действие, форма проверяет ввод, сервер применяет бизнес-правила, а экран показывает подтверждённый результат или объясняет отказ.</p>"
+      },
+      {
+        type: "heading",
+        text: "Шаблон docs/frontend.md"
+      },
+      {
+        type: "text",
+        html: "<p>Создайте <code>docs/frontend.md</code> и скопируйте шаблон ниже. Замените поля в квадратных скобках, уточните операции по <code>/docs</code> своего API и добавьте фактические результаты проверок. Отмечайте пункты только после выполнения; снимки сохраните в <code>docs/ui/</code>. Для собственной темы адаптируйте названия экранов и сущностей.</p>"
+      },
+      {
+        type: "code",
+        lang: "markdown",
+        copyable: true,
+        text: "# Фронтенд «Буквицы»\n\n## Запуск\n\n- Команда запуска: `uv run uvicorn app.main:app --reload`.\n- Адрес приложения: http://127.0.0.1:8000/.\n- Проверка готовности API: http://127.0.0.1:8000/health.\n- Используемая тестовая база: [укажите отдельную базу без паролей и токенов].\n\n## Макеты и оформление\n\n- Ссылка на редактируемый файл Penpot: [вставьте ссылку].\n- Страницы: Foundations, Components, Desktop, Mobile, States.\n- Основные экраны: 13 на ширине 1440 px и 13 на ширине 390 px.\n- Состояния: загрузка, пустой список, ошибки, отказ в доступе, подтверждения.\n- Шрифт: локальный Golos Text; лицензия — app/frontend/fonts/OFL.txt.\n- Палитра: фон #F6F7F6, поверхность #FFFFFF, текст #202622,\n  второстепенный текст #59615C, границы #DCE2DD, акцент #35634A.\n- Отступы: 8, 16, 24, 32, 48 и 64 px.\n- Переиспользуемые компоненты: [перечислите компоненты и их состояния].\n\n## Файлы\n\n- app/frontend/index.html — оболочка, навигация и диалог подтверждения.\n- app/frontend/styles.css — переменные оформления и адаптивная раскладка.\n- app/frontend/api.js — запросы, ошибки и обновление сессии.\n- app/frontend/app.js — маршруты, экраны и действия пользователя.\n- app/frontend/fonts/ — локальный шрифт и лицензия.\n- app/main.py — выдача страницы по / и ресурсов по /static/.\n- tests/test_frontend.py — проверки страницы, ресурсов и доступности API.\n- tests/frontend-api.test.js — проверки API-клиента.\n- docs/ui/ — снимки приложения на тестовых данных.\n\n## Экраны и API\n\n| Экран | Hash-маршрут | Операции API |\n| --- | --- | --- |\n| Каталог | #/ | GET /posts, GET /categories; фильтр category_id |\n| Статья | #/posts/<id> | GET /posts/{id}; комментарии, реакции и модерация — укажите методы и пути из /docs |\n| Публичный профиль | #/users/<id> | GET /users/{id}/profile, GET /posts с author_id; подписка — укажите метод и путь |\n| Вход | #/login | POST /users/login |\n| Регистрация | #/register | POST /users/register |\n| Лента | #/feed | GET /subscriptions/feed |\n| Подписки | #/subscriptions | GET /subscriptions, DELETE /subscriptions/{id} |\n| Свой профиль | #/profile | GET /users/me; изменение имени — укажите метод и путь |\n| Свои статьи | #/mine | GET /posts/mine |\n| Создание статьи | #/editor | POST /posts, затем отдельная операция публикации |\n| Редактирование | #/editor/<id> | GET /posts/mine с offset и limit, PATCH /posts/{id} |\n| Категории | #/admin/categories | GET /categories; создание и изменение — укажите методы и пути |\n| Роли | #/admin/roles | GET /users/{id}/profile; изменение роли — укажите метод и путь |\n\nУточните незаполненные операции по Swagger UI своего проекта. Для каждого\nэкрана отметьте доступные роли, состояния загрузки, пустого результата и ошибки.\n\n## Сессия, права и сохранность данных\n\n- Access-токен хранится в памяти, refresh-токен — в sessionStorage вкладки.\n- После восстановления сессии запрашивается /users/me.\n- Параллельные запросы используют одно обновление токена и один повтор запроса.\n- Сетевой сбой при обновлении сохраняет refresh-токен для повторной попытки.\n- Локальный выход очищает токены вкладки; серверного отзыва refresh-токена нет.\n- Сервер проверяет роль и владельца; скрытие кнопок не заменяет проверку прав.\n- Пользовательский текст выводится через textContent.\n- Ошибки не очищают формы; редактор предупреждает об уходе без сохранения.\n- Сначала сохраняется черновик, затем выполняется публикация. При её отказе\n  сохраняется ID черновика; скрытая собственная статья доступна для чтения.\n\n## Автоматические проверки\n\n```bash\nuv run ruff check .\nuv run python -m tests.check_api_schemas\nuv run python -m tests.check_api_routes\nuv run pytest\nnode tests/frontend-api.test.js\nuv run python -m compileall -q app\n```\n\nДата и среда проверки: [заполните].\nДля каждой команды запишите результат, число пройденных проверок или причину\nсбоя. Не отмечайте проверку успешной без фактического запуска.\n\n## Ручная проверка\n\nДля каждого пункта укажите результат, ширину окна и ссылку на снимок:\n\n- [ ] Гость: каталог, фильтр, статья, публичный профиль, переход к входу.\n- [ ] Читатель: регистрация, вход/выход, профиль, подписки, лента, комментарии и реакции.\n- [ ] Блогер: черновик, сохранение, публикация, прямой вход в редактор и скрытая статья.\n- [ ] Модератор: скрытие статьи и комментария с подтверждением.\n- [ ] Администратор: создание/изменение категории, поиск профиля по ID и изменение роли.\n- [ ] Отказ в административном действии для читателя, в том числе прямым запросом к API.\n- [ ] Ошибки 401, 403, 404, 409, 422 и сетевой сбой; введённый текст сохраняется.\n- [ ] Обновление страницы восстанавливает маршрут и допустимую сессию.\n- [ ] Уход из редактора с несохранённым текстом требует подтверждения.\n- [ ] Ширины 1440, 1024, около 768, 390 и 320 px; горизонтального переполнения нет.\n- [ ] Клавиатура, видимый фокус, подписи полей, длинный текст и сокращение анимации.\n- [ ] Сверка с Penpot: шрифт, размеры, переносы, интервалы и порядок элементов.\n\n## Найденные дефекты и исправления\n\nДля каждого дефекта заполните запись:\n\n- Экран, роль и ширина: [укажите].\n- Шаги воспроизведения: [опишите].\n- Ожидаемый и фактический результат: [опишите].\n- Причина и исправленные файлы: [укажите].\n- Повторная проверка и результат: [укажите].\n\n## Снимки\n\nСохраните изображения в docs/ui/ и замените имена ниже своими:\n\n- [Desktop, 1440 px](ui/frontend-desktop.jpg).\n- [Mobile, 390 px](ui/frontend-mobile.jpg).\n- [Ошибка формы с сохранённым текстом](ui/form-error.jpg).\n- [Подтверждение действия](ui/confirmation.jpg).\n\n## Ограничения и незавершённые проверки\n\n- sessionStorage доступно JavaScript; для публичного production-развёртывания\n  требуется отдельный поток с защищённой HttpOnly cookie.\n- Собственный черновик находится постраничным обходом /posts/mine.\n- Поиск статей, обложки, общая очередь модерации и список всех пользователей\n  отсутствуют в текущем API и интерфейсе.\n- Не проверено или осталось исправить: [укажите конкретные пункты].\n"
       }
     ]
   }
